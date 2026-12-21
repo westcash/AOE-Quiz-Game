@@ -350,8 +350,8 @@ footer a{color:var(--gold);font-weight:700}
           <button class="mode featured" data-mode="survival" type="button">
             <div class="glyph" aria-hidden="true">♜</div>
             <h3>無盡生存・線上排名</h3>
-            <p>答錯或超時扣一條命，3 條命用完結束；連對越多，時限越短。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
-            <span class="meta">無限題・3 條命・線上排行榜</span>
+            <p>答錯或超時扣一條命，3 條命用完結束；每題固定 14 秒（聽音題 20 秒），不會越答越短。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
+            <span class="meta">無限題・3 條命・每題 14 秒・線上排行榜</span>
           </button>
           <button class="mode" data-mode="quick" type="button">
             <div class="glyph" aria-hidden="true">⚔</div>
@@ -387,7 +387,7 @@ footer a{color:var(--gold);font-weight:700}
         <p class="sub">無盡生存結束後輸入名字即可登榜。所有打開這個連結的玩家共用同一份排行榜，不用註冊。</p>
         <div class="board-status" id="status-home"><span class="dot" aria-hidden="true"></span><span class="board-status-text">載入線上排行榜中…</span><button class="refresh-btn refresh-board" type="button">重新整理</button></div>
         <div id="board-wrap"></div>
-        <p class="rank-note">排行榜儲存在免註冊的公開線上空間並保存前 30 名，重新整理或換裝置都不會消失；稱號依分數分 20 階。公開儲存的防護有限，適合朋友同樂，不適合正式競賽獎勵排名。</p>
+        <p class="rank-note">排行榜儲存在免註冊的公開線上空間並保存前 30 名，主線路連不上時會顯示備援快照、登榜自動重試，重新整理或換裝置都不會消失；稱號依分數分 20 階。公開儲存的防護有限，適合朋友同樂，不適合正式競賽獎勵排名。</p>
         <h2 style="margin-top:20px;font-size:17px">稱號階梯（20 階）</h2>
         <details class="guide">
           <summary>查看 20 階稱號與分數門檻（每階距離遞增，越後面需要越多分）</summary>
@@ -1080,9 +1080,7 @@ function startGame(mode,opts){
 }
 
 function currentLimit(){
-  if(game.mode==="survival"){
-    return Math.max(7,14-Math.floor(game.correct/5));
-  }
+  /* 每題作答時間固定，不隨題數／連對／進度縮短（聽音題另多給 6 秒） */
   return game.cfg.time;
 }
 
@@ -1300,10 +1298,14 @@ function finishGame(){
 
 /* ============================================================
    線上排行榜（免註冊公開儲存，所有玩家同一榜）
-   儲存：restful-api.dev 六個免註冊物件（字串包裝分片，寫入不需任何金鑰）。
-   該服務公開 API 有每日請求上限，因此讀取用單次批次請求抓齊六個分片，
-   寫入只送內容有變的分片，避免反覆測試或多人遊玩耗盡額度導致連線失敗。
-   讀取時合併去重；只寫入本輪成功讀取的儲存，避免覆蓋他人成績；
+   主線路：restful-api.dev 六個免註冊物件（字串包裝分片，寫入不需任何金鑰）。
+   該服務有單一 IP 請求額度，額度用完或網路／擴充功能阻擋時會連不上，
+   因此另設備援快照（Telegraph 公開頁面，唯讀，存同一份排行榜 JSON）：
+   主線路失敗時改顯示備援快照，至少看得到排行榜；
+   登榜仍走主線路，連不上時成績保留在本頁自動重試，額度恢復後送出。
+   省額度原則：主線路讀取只用單次批次請求、失敗不逐片重試、不立即重打，
+   寫入只送內容有變的分片；自動重試間隔拉長，額度用完時等更久。
+   只寫入本輪成功讀取的線路，避免覆蓋他人成績；
    寫入後再讀回驗證，若被同時送出者覆蓋就自動重試合併。
    成績格式（緊湊）：{i:id, n:名字, s:分數, c:答對, q:作答, k:最高連對, t:秒}
    稱號與正確率由 s、c/q 推導，不信任儲存中的衍生值。
@@ -1315,10 +1317,15 @@ var BOARD_IDS=[
 ];
 var BOARD_NAMES=BOARD_IDS.map(function(_,i){return "aoe2-quiz-tw-board-"+(i+1);});
 var BOARD_MAX=30, BOARD_SHOW=10, MAX_SCORE=100000; /* 六個分片確定可保存前 30 名 */
+/* 備援快照：Telegraph 公開頁面（內容為 base64 包裝的排行榜 JSON），唯讀。
+   頁面不放任何寫入憑證；快照由維護者不定期從主線路同步更新。 */
+var MIRROR_PATH="aoe2-quiz-tw-board-12-21";
 var boardScores=[];        /* 本頁備份（記憶體） */
 var boardOnline=null;      /* null=載入中 true=已連線 false=連線失敗 */
-var boardRateLimited=false;/* 儲存服務回 429（請求過多）時為 true */
-var boardAutoRetries=0, boardRetryTimer=null;
+var boardViaMirror=false;  /* 主線路失敗、目前顯示備援快照時為 true */
+var mirrorUpdatedAt=0;     /* 備援快照的更新時間（ms） */
+var boardErrorKind=null;   /* quota=額度用完 timeout=逾時 blocked=被阻擋 http=服務異常 */
+var boardAutoRetries=0, boardRetryTimer=null, boardSyncing=false;
 var OFFICIAL_URL="https://westcash.github.io/AOE-Quiz-Game/";
 /* Muse 等預覽/嵌入環境可能阻擋外部儲存連線；正式版在 GitHub Pages。
    非正式版網域連線失敗時，提示改到正式版查看與登榜。 */
@@ -1334,19 +1341,39 @@ var pendingEntry=null, pendingRetries=0, pendingTimer=null;
 var submitting=false, fetchingBoard=false;
 
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function boardError(msg,status){
+  var e=new Error(msg);
+  e.kind=(status===429)?"quota":"http";
+  if(status){e.status=status;if(status===429)e.rateLimited=true;}
+  return e;
+}
+function classifyError(e){
+  if(e&&e.kind)return e;
+  var err=new Error(e&&e.message?e.message:"network error");
+  err.kind=(e&&(e.name==="AbortError"||e.name==="TimeoutError"))?"timeout":"blocked";
+  return err;
+}
 function fetchOnce(url,opts,ms){
   opts=Object.assign({},opts||{});
+  var timer=null;
   if(window.AbortController){
     var ctrl=new AbortController();
     opts.signal=ctrl.signal;
-    setTimeout(function(){ctrl.abort();},ms||8000);
+    timer=setTimeout(function(){ctrl.abort();},ms||8000);
   }
-  return fetch(url,opts);
+  return fetch(url,opts).then(function(res){
+    if(timer)clearTimeout(timer);
+    return res;
+  },function(e){
+    if(timer)clearTimeout(timer);
+    throw classifyError(e);
+  });
 }
-async function fetchTimeout(url,opts,ms){
-  /* 免註冊公開儲存偶有連線抖動，網路錯誤自動重試一次（寫入為整榜覆寫，重試安全） */
-  try{return await fetchOnce(url,opts,ms);}
-  catch(e){await sleep(600);return fetchOnce(url,opts,ms);}
+async function fetchJson(url,opts,ms){
+  var res=await fetchOnce(url,opts,ms);
+  if(!res.ok)throw boardError("http "+res.status,res.status);
+  try{return await res.json();}
+  catch(e){throw boardError("bad json");}
 }
 function cleanName(n){
   var t=String(n==null?"":n).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim();
@@ -1390,11 +1417,6 @@ function parseBoardData(data){
   if(data&&data.game==="aoe2-quiz-tw"&&Array.isArray(data.scores))return data.scores;
   return null;
 }
-function boardError(msg,status){
-  var e=new Error(msg);
-  if(status===429)e.rateLimited=true;
-  return e;
-}
 function parseShardObject(json){
   try{
     var scores=parseBoardData(JSON.parse(json.data.board));
@@ -1402,21 +1424,67 @@ function parseShardObject(json){
   }catch(e){/* 內容異常視為空榜 */}
   return [];
 }
-async function readShard(id){
-  var res=await fetchTimeout("https://api.restful-api.dev/objects/"+id);
-  if(!res.ok)throw boardError("shard read "+res.status,res.status);
-  return parseShardObject(await res.json());
-}
-function shardPayload(name,scores){
-  return JSON.stringify({name:name,data:{board:JSON.stringify(boardData(scores))}});
-}
 async function writeShard(id,name,scores){
-  var res=await fetchTimeout("https://api.restful-api.dev/objects/"+id,{
+  var res=await fetchOnce("https://api.restful-api.dev/objects/"+id,{
     method:"PUT",
     headers:{"Content-Type":"application/json"},
     body:shardPayload(name,scores)
-  });
+  },10000);
   if(!res.ok)throw boardError("shard write "+res.status,res.status);
+}
+/* 主線路讀取：單次批次請求抓齊六個分片。失敗就交給備援線路，
+   不再逐片重打（那會一次燒掉六倍額度，讓額度用完的情況更糟）。 */
+async function readPrimary(){
+  var url="https://api.restful-api.dev/objects?"+
+    BOARD_IDS.map(function(id){return "id="+id;}).join("&");
+  var arr=await fetchJson(url,null,8000);
+  if(!Array.isArray(arr))throw boardError("bulk read shape");
+  var byIndex=BOARD_IDS.map(function(){return null;});
+  arr.forEach(function(obj){
+    var idx=BOARD_IDS.indexOf(obj&&obj.id);
+    if(idx>=0)byIndex[idx]=parseShardObject(obj);
+  });
+  var lists=[],ok=BOARD_IDS.map(function(_,idx){return byIndex[idx]!==null;});
+  byIndex.forEach(function(list){if(list!==null)lists.push(list);});
+  if(!lists.length)throw boardError("bulk read empty");
+  return {lists:lists,byIndex:byIndex,ok:ok};
+}
+function mirrorDecode(text){
+  if(typeof text!=="string")return null;
+  try{
+    var json=text.indexOf("AOE2BOARD1:")===0
+      ? decodeURIComponent(escape(atob(text.slice("AOE2BOARD1:".length))))
+      : text;
+    var data=JSON.parse(json);
+    var scores=parseBoardData(data);
+    if(!scores)return null;
+    return {scores:scores,updatedAt:Number(data.updatedAt)||0};
+  }catch(e){return null;}
+}
+async function readMirror(){
+  var json=await fetchJson(
+    "https://api.telegra.ph/getPage/"+MIRROR_PATH+"?return_content=true",null,8000);
+  var content=json&&json.ok&&json.result&&json.result.content;
+  var text=content&&content[0]&&content[0].children&&content[0].children[0];
+  var snap=mirrorDecode(text);
+  if(!snap)throw boardError("mirror shape");
+  return snap;
+}
+function sameScores(a,b){
+  return JSON.stringify(mergeScores([a||[]]))===
+         JSON.stringify(mergeScores([b||[]]));
+}
+async function readStoresBoth(){
+  var results=await Promise.allSettled([readPrimary(),readMirror()]);
+  return {
+    primary:results[0].status==="fulfilled"?results[0].value:null,
+    primaryError:results[0].status==="rejected"?classifyError(results[0].reason):null,
+    mirror:results[1].status==="fulfilled"?results[1].value:null,
+    mirrorError:results[1].status==="rejected"?classifyError(results[1].reason):null
+  };
+}
+function shardPayload(name,scores){
+  return JSON.stringify({name:name,data:{board:JSON.stringify(boardData(scores))}});
 }
 /* 單一物件容量有限，將前段名次依序分片打包（每片 payload 控制在 980 bytes 內） */
 function packShards(scores){
@@ -1432,118 +1500,112 @@ function packShards(scores){
   }
   return shards;
 }
-async function readAllStores(){
-  var byIndex=BOARD_IDS.map(function(){return null;});
-  function finish(rateLimited){
-    var lists=[],ok=BOARD_IDS.map(function(){return false;});
-    byIndex.forEach(function(list,idx){
-      if(list!==null){lists.push(list);ok[idx]=true;}
-    });
-    return {lists:lists,byIndex:byIndex,ok:ok,
-      anyOk:lists.length>0,rateLimited:!!rateLimited&&!lists.length};
-  }
-  try{
-    /* 單次批次請求讀齊六個分片，節省每日請求額度 */
-    var url="https://api.restful-api.dev/objects?"+
-      BOARD_IDS.map(function(id){return "id="+id;}).join("&");
-    var res=await fetchTimeout(url);
-    if(!res.ok)throw boardError("bulk read "+res.status,res.status);
-    var arr=await res.json();
-    if(!Array.isArray(arr))throw new Error("bulk read shape");
-    arr.forEach(function(obj){
-      var idx=BOARD_IDS.indexOf(obj&&obj.id);
-      if(idx>=0)byIndex[idx]=parseShardObject(obj);
-    });
-    return finish(false);
-  }catch(e){
-    if(e&&e.rateLimited)return finish(true);
-    /* 批次讀取失敗時退回逐片讀取（不重試，避免耗用請求額度） */
-    var results=await Promise.allSettled(BOARD_IDS.map(function(id){
-      return fetchOnce("https://api.restful-api.dev/objects/"+id)
-        .then(function(r){
-          if(!r.ok)throw boardError("shard read "+r.status,r.status);
-          return r.json();
-        }).then(parseShardObject);
-    }));
-    var rl=false;
-    results.forEach(function(r,idx){
-      if(r.status==="fulfilled")byIndex[idx]=r.value;
-      else if(r.reason&&r.reason.rateLimited)rl=true;
-    });
-    return finish(rl);
-  }
+function scheduleBoardRetry(){
+  if(boardAutoRetries>=3)return;
+  /* 額度用完時等更久再試，避免一直打服務讓額度更難恢復 */
+  var delays=boardErrorKind==="quota"?[60000,180000,300000]:[15000,45000,120000];
+  var delay=delays[Math.min(boardAutoRetries,delays.length-1)];
+  boardAutoRetries++;
+  if(boardRetryTimer)clearTimeout(boardRetryTimer);
+  boardRetryTimer=setTimeout(function(){
+    boardRetryTimer=null;
+    if(document.hidden){boardAutoRetries--;scheduleBoardRetry();return;}
+    fetchBoard(true);
+  },delay);
 }
 async function fetchBoard(force){
   if(fetchingBoard)return;
   /* 剛更新過就不再重抓，省請求額度；按「重新整理」才強制重抓 */
-  if(!force&&boardOnline&&Date.now()-boardUpdatedAt<20000)return;
+  if(!force&&boardOnline&&Date.now()-boardUpdatedAt<45000)return;
+  if(boardRetryTimer){clearTimeout(boardRetryTimer);boardRetryTimer=null;}
   fetchingBoard=true;renderBoardStatus();
-  var read=await readAllStores();
-  if(read.anyOk){
-    boardScores=mergeScores([boardScores].concat(read.lists));
-    boardOnline=true;boardRateLimited=false;boardUpdatedAt=Date.now();
-    boardAutoRetries=0;
-    if(boardRetryTimer){clearTimeout(boardRetryTimer);boardRetryTimer=null;}
-  }else{
-    boardOnline=false;boardRateLimited=!!read.rateLimited;
-    /* 非額度問題的連線失敗自動重試兩次（間隔拉長），
-       預覽環境被阻擋時重試也只多兩次請求，之後停下顯示提示 */
-    if(!read.rateLimited&&boardAutoRetries<2){
-      boardAutoRetries++;
-      if(boardRetryTimer)clearTimeout(boardRetryTimer);
-      boardRetryTimer=setTimeout(function(){
-        boardRetryTimer=null;fetchBoard(true);
-      },boardAutoRetries===1?4000:12000);
-    }
+  function settle(p){
+    return p.then(function(v){return {ok:true,value:v};},
+                  function(e){return {ok:false,error:classifyError(e)};});
   }
+  var primaryPromise=settle(readPrimary());
+  var mirrorPromise=settle(readMirror());
+  var p=await primaryPromise;
+  if(p.ok){
+    boardScores=mergeScores([boardScores].concat(p.value.lists));
+    boardOnline=true;boardViaMirror=false;boardErrorKind=null;
+    boardUpdatedAt=Date.now();boardAutoRetries=0;
+    fetchingBoard=false;renderBoards();
+    /* 背景合併備援快照：主線路若曾遺失舊成績，快照可補回 */
+    mirrorPromise.then(function(m){
+      if(!m.ok)return;
+      mirrorUpdatedAt=m.value.updatedAt;
+      var merged=mergeScores([boardScores,m.value.scores]);
+      if(!sameScores(merged,boardScores)){boardScores=merged;renderBoards();}
+    });
+    return;
+  }
+  var m=await mirrorPromise;
   fetchingBoard=false;
+  if(m.ok){
+    mirrorUpdatedAt=m.value.updatedAt;
+    boardScores=mergeScores([boardScores,m.value.scores]);
+    boardOnline=true;boardViaMirror=true;boardErrorKind=null;
+    boardUpdatedAt=Date.now();boardAutoRetries=0;
+  }else{
+    boardOnline=false;boardViaMirror=false;
+    boardErrorKind=(p.error.kind==="quota"||m.error.kind==="quota")
+      ? "quota" : p.error.kind;
+    scheduleBoardRetry();
+  }
   renderBoards();
 }
 async function submitEntry(entry){
   var lastErr=null;
-  for(var attempt=0;attempt<3;attempt++){
-    if(attempt>0)await sleep(700*attempt+Math.random()*500);
-    var read=await readAllStores();
-    if(!read.anyOk){
-      if(read.rateLimited)throw boardError("rate limited",429);
-      lastErr=new Error("offline");continue;
+  for(var attempt=0;attempt<2;attempt++){
+    if(attempt>0)await sleep(1500+Math.random()*1000);
+    var read=await readStoresBoth();
+    if(!read.primary){
+      /* 登榜只能寫主線路；連不上就保留成績，由自動重試在額度恢復後送出 */
+      lastErr=read.primaryError||boardError("offline");
+      continue;
     }
-    var merged=mergeScores([boardScores,[entry]].concat(read.lists));
-    var writes=[];
-    var shards=packShards(merged);
-    read.ok.forEach(function(ok,idx){
-      if(!ok)return;
-      /* 只寫內容有變的分片，節省每日請求額度 */
-      var before=JSON.stringify(mergeScores([read.byIndex[idx]||[]]));
-      if(before!==JSON.stringify(shards[idx]))
-        writes.push(writeShard(BOARD_IDS[idx],BOARD_NAMES[idx],shards[idx]));
-    });
-    var results=await Promise.allSettled(writes);
-    if(results.some(function(r){
-      return r.status==="rejected"&&r.reason&&r.reason.rateLimited;
-    }))throw boardError("rate limited",429);
-    var wroteOk=!writes.length||
-      results.some(function(r){return r.status==="fulfilled";});
-    if(!wroteOk){lastErr=new Error("write failed");continue;}
-    boardScores=merged;boardOnline=true;boardUpdatedAt=Date.now();renderBoards();
+    var lists=[boardScores,[entry]].concat(read.primary.lists);
+    if(read.mirror)lists.push(read.mirror.scores);
+    var merged=mergeScores(lists);
     var localRank=rankOf(merged,entry.i);
-    var packed=shards.some(function(shard){
-      return shard.some(function(e){return e.i===entry.i;});
+    /* 只寫內容有變的分片，節省主線路請求額度 */
+    var shards=packShards(merged),jobs=[];
+    read.primary.ok.forEach(function(ok,idx){
+      if(ok&&!sameScores(read.primary.byIndex[idx],shards[idx]))
+        jobs.push(writeShard(BOARD_IDS[idx],BOARD_NAMES[idx],shards[idx]));
     });
-    if(localRank===0||!packed){
-      return {rank:localRank,ranked:false}; /* 未進保存範圍（前 30 名） */
+    var results=await Promise.allSettled(jobs);
+    var wrote=results.every(function(r){return r.status==="fulfilled";});
+    if(!wrote){
+      var errs=results
+        .filter(function(r){return r.status==="rejected";})
+        .map(function(r){return classifyError(r.reason);});
+      lastErr=errs.some(function(e){return e.kind==="quota";})
+        ? boardError("quota",429)
+        : (errs[0]||boardError("write failed"));
+      continue;
     }
-    var verify=await readAllStores();
-    if(verify.anyOk){
-      var onlineOnly=mergeScores(verify.lists);
-      boardScores=mergeScores([merged,onlineOnly]);renderBoards();
-      var rank=rankOf(onlineOnly,entry.i);
+    boardScores=merged;boardOnline=true;boardViaMirror=false;
+    boardErrorKind=null;boardUpdatedAt=Date.now();renderBoards();
+    if(localRank===0)return {rank:0,ranked:false}; /* 未進保存範圍（前 30 名） */
+    /* 驗證：讀回主線路，確認沒被同時送出者覆蓋 */
+    try{
+      var verifyScores=mergeScores((await readPrimary()).lists);
+      boardScores=mergeScores([merged,verifyScores]);renderBoards();
+      var rank=rankOf(verifyScores,entry.i);
       if(rank>0)return {rank:rank,ranked:true};
-      lastErr=new Error("overwritten");continue;
+      if(attempt===0){lastErr=boardError("overwritten");continue;}
+      return {rank:localRank,ranked:true};
+    }catch(e){
+      return {rank:localRank,ranked:true}; /* 寫入成功但驗證讀取失敗，視為已送出 */
     }
-    return {rank:localRank,ranked:true}; /* 寫入成功但驗證讀取失敗，視為已送出 */
   }
-  throw lastErr||new Error("submit failed");
+  throw lastErr||boardError("submit failed");
+}
+function formatDateTime(ts){
+  var d=new Date(ts);
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+formatClock(ts);
 }
 function formatClock(ts){
   var d=new Date(ts);
@@ -1553,16 +1615,27 @@ function formatClock(ts){
 function renderBoardStatus(){
   var text,cls;
   if(boardOnline===null){text="載入線上排行榜中…";cls="";}
+  else if(boardOnline&&boardViaMirror){
+    text="主線路連不上・顯示備援快照"+
+      (mirrorUpdatedAt?"（更新於 "+formatDateTime(mirrorUpdatedAt)+"）":"")+
+      "・登榜將自動重試";
+    cls="offline";
+  }
   else if(boardOnline){
-    text="已連線・所有玩家同一榜"+(boardUpdatedAt?"・更新於 "+formatClock(boardUpdatedAt):"");
+    text="已連線・所有玩家同一榜"+
+      (boardUpdatedAt?"・更新於 "+formatClock(boardUpdatedAt):"");
     cls="online";
   }else{
-    text=boardRateLimited
-      ? "排行榜服務請求過多，暫時連不上，請稍後再重新整理"
-      : fetchingBoard?"重新連線中…"
-      : boardRetryTimer?"連線失敗，自動重試中…"
-      : isPreviewEnv()?"此預覽環境無法連線線上排行榜，請開啟正式版"
-      : boardScores.length?"連線失敗，顯示本頁備份":"連線失敗，請重新整理排行榜";
+    if(fetchingBoard)text="重新連線中…";
+    else if(isPreviewEnv())text="此預覽環境無法連線線上排行榜，請開啟正式版";
+    else if(boardErrorKind==="quota")
+      text="排行榜服務額度暫時用完，資料仍在，請稍後再重新整理";
+    else if(boardErrorKind==="timeout")
+      text="連線逾時，請重新整理排行榜";
+    else if(boardErrorKind==="blocked")
+      text="連線被阻擋（可能是網路或瀏覽器擴充功能），請重新整理或換個網路";
+    else text=boardScores.length?"連線失敗，顯示本頁備份":"連線失敗，請重新整理排行榜";
+    if(!fetchingBoard&&boardRetryTimer)text+="・自動重試中";
     cls="offline";
   }
   ["status-home","status-result"].forEach(function(id){
@@ -1588,13 +1661,17 @@ function renderBoardInto(wrap){
     d.textContent=boardOnline===null
       ? "載入線上排行榜中…"
       : boardOnline===false
-        ? (boardRateLimited
-            ? "排行榜服務目前請求過多，請稍後按「重新整理」再試。"
-            : isPreviewEnv()
-              ? "預覽環境可能阻擋外部連線，線上排行榜與登榜請到正式版使用。"
-              : "目前連不上線上排行榜，請按「重新整理」再試一次。")
+        ? (isPreviewEnv()
+            ? "預覽環境可能阻擋外部連線，線上排行榜與登榜請到正式版使用。"
+            : boardErrorKind==="quota"
+              ? "排行榜服務的免費額度暫時用完，排行榜資料仍在。請稍後按「重新整理」再試，或換個網路（例如手機行動網路）開啟。"
+              : boardErrorKind==="timeout"
+                ? "連線逾時，請按「重新整理」再試一次。"
+                : boardErrorKind==="blocked"
+                  ? "目前連不上線上排行榜，可能是網路或瀏覽器擴充功能（擋廣告／隱私工具）阻擋連線。請按「重新整理」再試，或換個網路、關閉擴充功能後開啟。"
+                  : "目前連不上線上排行榜，請按「重新整理」再試一次。")
         : "尚無紀錄——完成一場無盡生存，成為第一位登榜的領主。";
-    if(boardOnline===false&&!boardRateLimited&&isPreviewEnv()){
+    if(boardOnline===false&&isPreviewEnv()){
       var a=document.createElement("a");
       a.className="board-link";a.href=OFFICIAL_URL;
       a.target="_blank";a.rel="noopener";
@@ -1694,12 +1771,14 @@ async function submitCurrentScore(){
   }catch(e){
     btn.disabled=false;btn.textContent="重試送出";
     $("player-name").disabled=false;
-    if(e&&e.rateLimited)boardRateLimited=true;
-    $("result-toast").textContent=(e&&e.rateLimited)
-      ? "排行榜服務目前請求過多，成績已保留在本頁並會自動重試；請稍後按「重試送出」，先不要重新整理頁面。"
+    boardOnline=false;boardErrorKind=(e&&e.kind)||"http";renderBoards();
+    $("result-toast").textContent=(e&&e.kind==="quota")
+      ? "排行榜服務額度暫時用完，成績已保留在本頁並會自動重試；請稍後按「重試送出」，先不要重新整理頁面。"
       : isPreviewEnv()
         ? "送出失敗——預覽環境可能阻擋外部連線，成績已保留在本頁並會自動重試；登榜請到正式版（GitHub Pages）遊玩，先不要重新整理頁面。"
-        : "送出失敗，成績已保留在本頁備份並會自動重試；請檢查網路後按「重試送出」，先不要重新整理頁面。";
+        : (e&&e.kind==="blocked")
+          ? "送出失敗——連線可能被網路或瀏覽器擴充功能阻擋，成績已保留在本頁並會自動重試；請換個網路或關閉擴充功能後按「重試送出」，先不要重新整理頁面。"
+          : "送出失敗，成績已保留在本頁備份並會自動重試；請檢查網路後按「重試送出」，先不要重新整理頁面。";
     schedulePendingRetry();
   }
   submitting=false;
