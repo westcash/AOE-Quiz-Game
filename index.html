@@ -223,24 +223,51 @@ details.guide b{color:var(--ink)}
   .mode:hover{transform:none}
   html{scroll-behavior:auto}
 }
-/* ---------- 求助道具 ---------- */
-.lifelines{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:stretch}
-.lifelines-label{flex:1 1 100%;font-size:13px;font-weight:900;color:var(--gold);letter-spacing:.04em}
-.lifelines-label span{color:var(--muted);font-weight:500;margin-left:6px;letter-spacing:0}
+/* ---------- 求助道具（難度標籤右邊小圖標，移上去／長按顯示說明） ---------- */
+.lifelines{display:inline-flex;gap:7px;align-items:center}
 .life-btn{
-  flex:1 1 170px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  border:1.5px solid var(--gold);background:rgba(201,154,46,.12);color:var(--ink);
-  border-radius:12px;padding:11px 14px;min-height:50px;font-weight:800;font-size:15px;line-height:1.35;
+  position:relative;flex:0 0 auto;width:42px;height:42px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--gold);background:rgba(201,154,46,.14);color:var(--gold);
+  border-radius:50%;font-weight:900;font-size:11px;line-height:1;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
-.life-btn:hover:not(:disabled){background:rgba(201,154,46,.24)}
-.life-btn .life-icon{
-  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
-  min-width:34px;height:26px;padding:0 6px;border-radius:999px;
-  background:var(--gold);color:#211a08;font-size:13px;font-weight:900;
+.life-btn:hover:not(:disabled),.life-btn:focus-visible{background:rgba(201,154,46,.3)}
+.life-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.life-btn svg{width:21px;height:21px;display:block}
+.life-btn .life-count{
+  position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
+  background:var(--gold);color:#211a08;font-size:11px;font-weight:900;line-height:1;
+  border:1.5px solid var(--panel);
 }
-.life-btn .life-count{color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
-.life-btn:disabled{opacity:.42;cursor:not-allowed;border-color:var(--line);background:transparent}
-.life-btn:disabled .life-icon{background:var(--panel2);color:var(--muted)}
+.life-btn:disabled{opacity:.38;cursor:not-allowed;border-color:var(--line);background:transparent;color:var(--muted)}
+.life-btn:disabled .life-count{background:var(--panel2);color:var(--muted)}
+/* 說明 tooltip：滑鼠移上去、鍵盤聚焦、手機長按（.tip-show）時顯示 */
+.life-btn::after{
+  content:attr(data-tip);position:absolute;top:calc(100% + 9px);left:-4px;z-index:30;
+  width:max-content;max-width:min(230px,72vw);white-space:normal;text-align:left;
+  background:var(--ink);color:var(--panel);font-size:13px;font-weight:700;line-height:1.55;
+  padding:9px 12px;border-radius:10px;box-shadow:0 10px 24px rgba(38,34,26,.35);
+  opacity:0;visibility:hidden;transform:translateY(-3px);pointer-events:none;
+  transition:opacity .15s ease,transform .15s ease,visibility .15s;
+}
+@media (hover:hover){
+  .life-btn:hover:not(:disabled)::after{opacity:1;visibility:visible;transform:translateY(0)}
+}
+.life-btn:focus-visible:not(:disabled)::after,.life-btn.tip-show::after{
+  opacity:1;visibility:visible;transform:translateY(0);
+}
+/* 靠近右邊界時說明框改向左展開（JS 加 .tip-flip），避免超出畫面 */
+.life-btn.tip-flip::after{left:auto;right:-4px}
+@media (max-width:620px){
+  .qmeta{gap:6px}
+  .lifelines{gap:5px}
+  .life-btn{width:37px;height:37px}
+  .life-btn svg{width:19px;height:19px}
+}
+@media (prefers-reduced-motion:reduce){.life-btn::after{transition:none;transform:none}}
 .lifeline-hint{
   margin:12px 0 0;border:1.5px solid var(--gold);border-radius:14px;
   padding:13px 16px;background:rgba(201,154,46,.12);font-size:15px;line-height:1.7;font-weight:700;
@@ -520,16 +547,15 @@ footer a{color:var(--gold);font-weight:700}
       <div class="qmeta" style="margin-top:16px">
         <span class="tag" id="q-cat">分類</span>
         <span class="tag diff" id="q-diff">難度</span>
+        <div class="lifelines" role="group" aria-label="求助道具，每場每種各一次">
+          <button class="life-btn" id="life-fifty" type="button" data-tip="50:50：刪掉兩個錯誤答案，四選一變二選一。每場只能用一次。" aria-label="50:50 刪掉兩個錯誤答案，剩 1 次"><span aria-hidden="true">50:50</span><span class="life-count" aria-hidden="true">1</span></button>
+          <button class="life-btn" id="life-hint" type="button" data-tip="給我提示：顯示一條線索，不直接洩漏答案。每場只能用一次。" aria-label="給我提示，剩 1 次"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span class="life-count" aria-hidden="true">1</span></button>
+          <button class="life-btn" id="life-skip" type="button" data-tip="跳過此題：不算答錯、不中斷連對、不扣命，直接下一題。每場只能用一次。" aria-label="跳過此題，剩 1 次"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13l8-6.5z"/><path d="M12.5 5.5v13l8-6.5z" opacity=".55"/></svg><span class="life-count" aria-hidden="true">1</span></button>
+        </div>
       </div>
       <h2 class="qtext" id="q-text"></h2>
       <p class="qhint" id="q-hint"></p>
       <div class="visual" id="q-visual" hidden></div>
-      <div class="lifelines" role="group" aria-label="求助道具，每場每種各一次">
-        <span class="lifelines-label">求助道具<span>每場每種各一次，不知道答案時用</span></span>
-        <button class="life-btn" id="life-fifty" type="button"><span class="life-icon" aria-hidden="true">50:50</span>刪掉兩個錯誤答案<span class="life-count">剩 1 次</span></button>
-        <button class="life-btn" id="life-hint" type="button"><span class="life-icon" aria-hidden="true">?</span>給我提示<span class="life-count">剩 1 次</span></button>
-        <button class="life-btn" id="life-skip" type="button"><span class="life-icon" aria-hidden="true">»</span>跳過此題<span class="life-count">剩 1 次</span></button>
-      </div>
       <p class="lifeline-hint" id="lifeline-hint" hidden aria-live="polite"></p>
       <div class="options" id="q-options"></div>
       <div class="feedback" id="q-feedback" hidden aria-live="polite"></div>
@@ -1602,7 +1628,7 @@ function updateLifelines(){
     var fiftyBlocked=(key==="fifty"&&q&&q.options.length<4);
     btn.disabled=!game||game.locked||left<=0||fiftyBlocked;
     var count=btn.querySelector(".life-count");
-    if(count)count.textContent=left>0?("剩 "+left+" 次"):"已使用";
+    if(count)count.textContent=left>0?String(left):"✕";
     btn.setAttribute("aria-label",LIFELINE_NAMES[key]+(left>0?"，剩 "+left+" 次":"，已使用"));
   });
 }
@@ -3437,6 +3463,42 @@ document.querySelectorAll(".mode").forEach(function(btn){
   btn.addEventListener("click",function(){startGame(btn.getAttribute("data-mode"));});
 });
 $("practice-start").addEventListener("click",function(){startGame("practice");});
+/* 求助圖標說明：桌機滑鼠移上去由 CSS tooltip 顯示；手機長按顯示說明且不觸發使用 */
+["life-fifty","life-hint","life-skip"].forEach(function(id){
+  var btn=$(id),timer=null,hideTimer=null,longPressed=false;
+  function hideTip(){btn.classList.remove("tip-show");}
+  function placeTip(){
+    var r=btn.getBoundingClientRect();
+    btn.classList.toggle("tip-flip",r.left+240>window.innerWidth-8);
+  }
+  btn.addEventListener("mouseenter",placeTip);
+  btn.addEventListener("focus",placeTip);
+  btn.addEventListener("contextmenu",function(e){e.preventDefault();});
+  btn.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse")return;
+    longPressed=false;
+    clearTimeout(timer);clearTimeout(hideTimer);
+    timer=setTimeout(function(){
+      longPressed=true;
+      document.querySelectorAll(".life-btn.tip-show").forEach(function(b){b.classList.remove("tip-show");});
+      placeTip();
+      btn.classList.add("tip-show");
+      hideTimer=setTimeout(hideTip,2600);
+    },450);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    btn.addEventListener(ev,function(){clearTimeout(timer);});
+  });
+  btn.addEventListener("click",function(e){
+    if(longPressed){e.preventDefault();e.stopImmediatePropagation();longPressed=false;}
+  },true);
+  btn.addEventListener("blur",hideTip);
+});
+document.addEventListener("pointerdown",function(e){
+  if(!e.target.closest||!e.target.closest(".life-btn")){
+    document.querySelectorAll(".life-btn.tip-show").forEach(function(b){b.classList.remove("tip-show");});
+  }
+});
 $("life-fifty").addEventListener("click",useFifty);
 $("life-hint").addEventListener("click",useHint);
 $("life-skip").addEventListener("click",useSkip);
