@@ -223,7 +223,33 @@ details.guide b{color:var(--ink)}
   .mode:hover{transform:none}
   html{scroll-behavior:auto}
 }
-.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+/* ---------- 求助道具 ---------- */
+.lifelines{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:stretch}
+.lifelines-label{flex:1 1 100%;font-size:13px;font-weight:900;color:var(--gold);letter-spacing:.04em}
+.lifelines-label span{color:var(--muted);font-weight:500;margin-left:6px;letter-spacing:0}
+.life-btn{
+  flex:1 1 170px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1.5px solid var(--gold);background:rgba(201,154,46,.12);color:var(--ink);
+  border-radius:12px;padding:11px 14px;min-height:50px;font-weight:800;font-size:15px;line-height:1.35;
+}
+.life-btn:hover:not(:disabled){background:rgba(201,154,46,.24)}
+.life-btn .life-icon{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-width:34px;height:26px;padding:0 6px;border-radius:999px;
+  background:var(--gold);color:#211a08;font-size:13px;font-weight:900;
+}
+.life-btn .life-count{color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
+.life-btn:disabled{opacity:.42;cursor:not-allowed;border-color:var(--line);background:transparent}
+.life-btn:disabled .life-icon{background:var(--panel2);color:var(--muted)}
+.lifeline-hint{
+  margin:12px 0 0;border:1.5px solid var(--gold);border-radius:14px;
+  padding:13px 16px;background:rgba(201,154,46,.12);font-size:15px;line-height:1.7;font-weight:700;
+}
+.opt:disabled.eliminated{opacity:.34}
+.opt.eliminated .opt-text{text-decoration:line-through}
+.lifeline-result{margin:14px 0 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+.lifeline-result b{color:var(--gold)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 @media (max-width:620px){.options{grid-template-columns:1fr}}
 .opt{
   display:flex;align-items:center;gap:12px;text-align:left;width:100%;
@@ -360,11 +386,11 @@ footer a{color:var(--gold);font-weight:700}
     <header class="hero">
       <p class="kicker">AGE OF EMPIRES II : DEFINITIVE EDITION — FAN QUIZ</p>
       <h1>世紀帝國 2<br><span class="accent">知識+</span></h1>
-      <p class="lede">看原版文明圖標與世界奇觀猜文明、聽原版主題音樂辨文明、聽嘲諷語音猜編號、看戰役主角圖猜英雄，特色單位與科技加成連環考。答得越快、連對越多，分數越高——從被狼追的村民一路晉升到傳說中的帝王。</p>
+      <p class="lede">看原版文明圖標與世界奇觀猜文明、聽原版主題音樂辨文明、聽嘲諷語音猜編號、聽村民語音猜文明、看戰役主角圖猜英雄，特色單位與科技加成連環考。答得越快、連對越多，分數越高——從被狼追的村民一路晉升到傳說中的帝王。</p>
       <div class="stats">
         <div class="stat"><b id="stat-total">—</b><span>題庫總題數</span></div>
         <div class="stat"><b>50 + 12</b><span>核心文明＋新擴充線索</span></div>
-        <div class="stat"><b>10 大分類</b><span>圖標・聽音・奇觀・語音…</span></div>
+        <div class="stat"><b>11 大分類</b><span>圖標・聽音・奇觀・村民語音…</span></div>
         <div class="stat"><b>5 種玩法</b><span>生存排名・指定文明・搜尋…</span></div>
       </div>
     </header>
@@ -377,14 +403,14 @@ footer a{color:var(--gold);font-weight:700}
           <button class="mode featured" data-mode="survival" type="button">
             <div class="glyph" aria-hidden="true">♜</div>
             <h3>無盡生存・線上排名</h3>
-            <p>答錯或超時扣一條命，3 條命用完結束；每題固定 14 秒（聽音與語音題 20 秒），不會越答越短。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
+            <p>答錯或超時扣一條命，3 條命用完結束；每題固定 14 秒（聽音、語音與村民語音題 20 秒），不會越答越短。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
             <span class="meta">無限題・3 條命・每題 14 秒・線上排行榜</span>
           </button>
           <button class="mode" data-mode="quick" type="button">
             <div class="glyph" aria-hidden="true">⚔</div>
             <h3>快速賽</h3>
-            <p>10 題暖身，十大分類各一題，含看圖標、聽音樂、看奇觀與聽語音猜編號，適合先摸清題庫手感。</p>
-            <span class="meta">10 題・每題 15 秒</span>
+            <p>11 題暖身，十一大分類各一題，含看圖標、聽音樂、看奇觀、聽語音猜編號與最高難度的聽村民語音猜文明，適合先摸清題庫手感。</p>
+            <span class="meta">11 題・每題 15 秒</span>
           </button>
           <button class="mode" data-mode="practice" type="button">
             <div class="glyph" aria-hidden="true">♝</div>
@@ -400,13 +426,15 @@ footer a{color:var(--gold);font-weight:700}
         <button class="bigbtn" id="practice-start" type="button">開始練習</button>
 
         <details class="guide">
-          <summary>聽音、圖標、奇觀、語音與英雄圖怎麼判讀？（判讀指南）</summary>
+          <summary>聽音、圖標、奇觀、語音、村民語音與英雄圖怎麼判讀？（判讀指南）</summary>
           <ul>
             <li><b>聽音辨文明</b>：播放的是《決定版》每個文明專屬的原版主題音樂（就是選文明與開局時聽到的那首），節錄開頭約 12 秒，可重複播放；聽音題會多給 6 秒作答時間。選項多來自同一地區，靠旋律與樂器分辨。</li>
             <li><b>看圖標猜文明</b>：顯示的是《決定版》原版文明圖標；例如藍底金百合是法蘭克人、菊紋是日本人、綠底新月是土耳其人、蜀魏吳直接寫在圖標上。</li>
             <li><b>看圖猜英雄</b>：顯示的是各戰役主角的原版專屬插畫（戰役選單與過場的主角圖，已裁掉名字文字）；例如身旁有狼的是成吉思汗、舉起皇冠的是巴巴羅薩、獨眼的是揚·傑式卡。選項多來自同地區或同時代的英雄。</li>
             <li><b>看奇觀猜文明</b>：顯示的是《決定版》原版世界奇觀圖片，選項多來自同一地區；答完解說會告訴你奇觀原型。</li>
             <li><b>聽語音猜編號</b>：播放中文嘲諷語音（1–42 號舊版台配、43–60 與 105 號決定版中文配音）猜編號，可重複播放，選項是鄰近編號；39–41 號是盟友／敵人／中立提示音效，沒有語音。語音題會多給 6 秒。</li>
+            <li><b>聽村民語音猜文明</b>：最高難度題型。播放的是原版男村民點選／回應語音，每文明連播 3–4 句（句間短暫停頓，總長約 3–5 秒），可重複播放，語音題會多給 6 秒。只挑語言不重複的 19 個文明出題：哥德人與條頓人、匈人／契丹人與蒙古人、蜀／魏／吳／女真與中國人、義大利人與羅馬人等共用同一語言的文明只取一個代表，選項也來自不同語系，避免無解。答完解說會附每句台詞與意思。</li>
+            <li><b>求助道具</b>：每場有三種求助，每種只能用一次，所有玩法都適用。「50:50」刪掉兩個錯誤答案；「給我提示」顯示一條不直接洩漏答案的提示（圖片與音樂題給地區／時代方向）；「跳過此題」不算答錯、不中斷連對、無盡生存也不扣命，直接進下一題。用過的道具該場不能再用，結算會顯示用過哪些。</li>
             <li><b>計分</b>：基礎分依難度 100／150／200，另加剩餘時間獎勵（最高 50）與連對獎勵（每連對 +10，最高 50）。</li>
             <li><b>回報錯誤</b>：每題答完後可按「回報錯誤」，題目與答案會自動附上，補充說明可留空，不用註冊。遊戲版本常更新，看到舊版內容或錯誤歡迎回報。</li>
           </ul>
@@ -429,7 +457,7 @@ footer a{color:var(--gold);font-weight:700}
 
     <section class="card" aria-labelledby="civ-h">
       <h2 id="civ-h">指定文明練習</h2>
-      <p class="sub">選一個文明，專攻屬於它的全部題目：特色單位、特色科技、文明加成、圖標、聽音、看奇觀、戰役主角與戰役歷史一次練完。也可以先看下方資料卡核對該文明的單位與科技。</p>
+      <p class="sub">選一個文明，專攻屬於它的全部題目：特色單位、特色科技、文明加成、圖標、聽音、看奇觀、村民語音（有出題的 19 個文明）、戰役主角與戰役歷史一次練完。也可以先看下方資料卡核對該文明的單位與科技。</p>
       <div class="tool-row">
         <input id="civ-filter" type="search" placeholder="篩選文明：輸入中文或英文，例如 馬利 / Malians" aria-label="篩選文明" autocomplete="off">
       </div>
@@ -461,13 +489,13 @@ footer a{color:var(--gold);font-weight:700}
 
     <section class="card" aria-labelledby="bank-h">
       <h2 id="bank-h">題庫總覽</h2>
-      <p class="sub" id="bank-sub">題庫依遊戲繁中語言檔文明說明核對譯名與加成，涵蓋 56 個核心文明（至《維京傳奇》）：其中 50 個含原版文明圖標與原版主題音樂，56 個都有「看奇觀猜文明」原版奇觀圖；另含 61 題「聽語音猜編號」（中文嘲諷語音 1–60 與 105 號，1–42 號舊版台配、43 號起決定版中文配音）、《編年史：希臘之戰》《編年史：亞歷山大大帝》文明線索題，以及 40 題「看圖猜英雄」（原版戰役主角插畫）。</p>
+      <p class="sub" id="bank-sub">題庫依遊戲繁中語言檔文明說明核對譯名與加成，涵蓋 56 個核心文明（至《維京傳奇》）：其中 50 個含原版文明圖標與原版主題音樂，56 個都有「看奇觀猜文明」原版奇觀圖；另含 61 題「聽語音猜編號」（中文嘲諷語音 1–60 與 105 號，1–42 號舊版台配、43 號起決定版中文配音）、19 題「聽村民語音猜文明」（最高難度，每文明連播 3–4 句原版村民點選／回應語音，約 3–5 秒，只挑語言不重複的文明）、《編年史：希臘之戰》《編年史：亞歷山大大帝》文明線索題，以及 40 題「看圖猜英雄」（原版戰役主角插畫）。</p>
       <div id="bank-rows"></div>
       <p class="bank-source" id="bank-source" aria-live="polite"></p>
     </section>
 
     <footer>
-      非官方、非商業粉絲作品。結算階級插圖為原創 Q 版繪製，非遊戲素材。文明圖標、主題音樂片段（每首節錄開頭約 12 秒供辨識）、世界奇觀圖片與戰役主角插畫取自《世紀帝國 2 決定版》原版素材，嘲諷語音為舊版台配與《決定版》中文配音原版音檔。文明加成與科技敘述為簡化版，實際數值以遊戲最新版本為準。<br>
+      非官方、非商業粉絲作品。結算階級插圖為原創 Q 版繪製，非遊戲素材。文明圖標、主題音樂片段（每首節錄開頭約 12 秒供辨識）、世界奇觀圖片與戰役主角插畫取自《世紀帝國 2 決定版》原版素材，嘲諷語音為舊版台配與《決定版》中文配音原版音檔，村民語音為《決定版》原版村民點選／回應語音連播片段。文明加成與科技敘述為簡化版，實際數值以遊戲最新版本為準。<br>
       Age of Empires II: Definitive Edition © Microsoft Corporation. 世紀帝國2 知識+ was created under Microsoft's
       <a href="http://www.xbox.com/en-GB/developers/rules" target="_blank" rel="noopener">“Game Content Usage Rules”</a>
       using assets from Age of Empires II: Definitive Edition, and it is not endorsed by or affiliated with Microsoft.
@@ -496,6 +524,13 @@ footer a{color:var(--gold);font-weight:700}
       <h2 class="qtext" id="q-text"></h2>
       <p class="qhint" id="q-hint"></p>
       <div class="visual" id="q-visual" hidden></div>
+      <div class="lifelines" role="group" aria-label="求助道具，每場每種各一次">
+        <span class="lifelines-label">求助道具<span>每場每種各一次，不知道答案時用</span></span>
+        <button class="life-btn" id="life-fifty" type="button"><span class="life-icon" aria-hidden="true">50:50</span>刪掉兩個錯誤答案<span class="life-count">剩 1 次</span></button>
+        <button class="life-btn" id="life-hint" type="button"><span class="life-icon" aria-hidden="true">?</span>給我提示<span class="life-count">剩 1 次</span></button>
+        <button class="life-btn" id="life-skip" type="button"><span class="life-icon" aria-hidden="true">»</span>跳過此題<span class="life-count">剩 1 次</span></button>
+      </div>
+      <p class="lifeline-hint" id="lifeline-hint" hidden aria-live="polite"></p>
       <div class="options" id="q-options"></div>
       <div class="feedback" id="q-feedback" hidden aria-live="polite"></div>
       <div class="report-panel" id="report-panel" hidden>
@@ -530,6 +565,7 @@ footer a{color:var(--gold);font-weight:700}
         <div class="rstat"><b id="r-streak">0</b><span>最高連對</span></div>
         <div class="rstat"><b id="r-avg">0</b><span>場均每題得分</span></div>
       </div>
+      <p class="lifeline-result" id="r-lifelines"></p>
       <div id="submit-box">
         <label for="player-name" style="font-weight:700">輸入名字登上線上排行榜（無盡生存成績）</label>
         <div class="name-row">
@@ -1212,7 +1248,44 @@ TAUNTS.forEach(function(t){
   BANK.push(q);
 });
 
-var CATEGORIES=["圖標辨識","聽音辨文明","看圖猜英雄","看奇觀猜文明","聽語音猜編號","特色單位","特色科技","文明加成","戰役與歷史","綜合知識"];
+/* ============================================================
+   聽村民語音猜文明：每文明把 3-4 句原版男村民點選／回應語音
+   連在一起（句間停頓 0.35 秒，總長約 3-5 秒），存於
+   assets/villagers/<slug>.mp3。只挑語言不重複的 19 個文明：
+   哥德人與條頓人同說中古高地德語、匈人／契丹人與蒙古人同說
+   蒙古語、蜀／魏／吳／女真與中國人同說漢語、保加利亞人與
+   斯拉夫人語音相近、義大利人與羅馬人同屬拉丁語，只取一個
+   代表避免無解；選項也只從這 19 個文明抽、避開同語系。
+   [中文名, 英文名, 檔名 slug, [干擾選項], 解說]
+   ============================================================ */
+var VILLAGERS=[
+["不列顛人", "Britons", "britons", ["波斯人", "西班牙人", "日本人"], "這是不列顛人（Britons）村民的原版語音，說的是古英語／早期中古英語。依序聽到 4 句：『Greetin』（問候）、『Mandātum?』（命令？）、『Ic wille』（我來做）、『Corrēctus』（正確）。", "原版村民點選／回應語音連播 4 句（約 3.3 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["塞爾特人", "Celts", "celts", ["條頓人", "蒙古人", "阿茲特克人"], "這是塞爾特人（Celts）村民的原版語音，說的是中古愛爾蘭語（蓋爾語）。依序聽到 4 句：『Crét?』（什麼？／為什麼？）、『Airlam』（準備好了）、『Forgaill?』（命令？）、『Togh』（好／可以）。", "原版村民點選／回應語音連播 4 句（約 3.2 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["中國人", "Chinese", "chinese", ["土耳其人", "法蘭克人", "馬雅人"], "這是中國人（Chinese）村民的原版語音，說的是現代漢語（普通話）。依序聽到 4 句：『什麼？』（什麼？）、『準備就緒』（準備就緒）、『何種命令？』（何種命令？）、『遵命』（遵命）。", "原版村民點選／回應語音連播 4 句（約 3.0 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["法蘭克人", "Franks", "franks", ["維京人", "薩拉森人", "朝鮮人"], "這是法蘭克人（Franks）村民的原版語音，說的是中古法語。依序聽到 4 句：『Que y'a?』（怎麼了？）、『Que fais?』（要我做什麼？）、『Certes』（當然）、『L'y vais』（我這就去）。", "原版村民點選／回應語音連播 4 句（約 3.3 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["日本人", "Japanese", "japanese", ["阿茲特克人", "衣索比亞人", "葡萄牙人"], "這是日本人（Japanese）村民的原版語音，說的是日語。依序聽到 4 句：『Nani?（何?）』（什麼？）、『Ore?（俺?）』（我嗎？）、『Ikimasu（行きます）』（我這就去）、『Wakarimashita（分かりました）』（明白了）。", "原版村民點選／回應語音連播 4 句（約 3.7 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["蒙古人", "Mongols", "mongols", ["朝鮮人", "西班牙人", "羅馬人"], "這是蒙古人（Mongols）村民的原版語音，說的是蒙古語（喀爾喀方言）。依序聽到 4 句：『Tiim üü?』（是嗎？）、『Amar mend üü?』（一切安好嗎？）、『Belen baina』（我準備好了）、『Bi bolgoyo』（交給我來做）。", "原版村民點選／回應語音連播 4 句（約 4.4 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["波斯人", "Persians", "persians", ["馬雅人", "葡萄牙人", "衣索比亞人"], "這是波斯人（Persians）村民的原版語音，說的是波斯語。依序聽到 4 句：『Salām』（你好）、『Āmāde』（準備好了）、『Sahih』（正確）、『Mikonam』（我來做）。", "原版村民點選／回應語音連播 4 句（約 3.1 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["薩拉森人", "Saracens", "saracens", ["西班牙人", "塞爾特人", "越南人"], "這是薩拉森人（Saracens）村民的原版語音，說的是阿拉伯語。依序聽到 4 句：『Ahlaan Allo』（你好）、『Mosta'edon』（準備好了）、『Amron?』（有何命令？）、『Sa af'al』（我會去做）。", "原版村民點選／回應語音連播 4 句（約 4.2 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["條頓人", "Teutons", "teutons", ["馬雅人", "日本人", "波斯人"], "這是條頓人（Teutons）村民的原版語音，說的是中古高地德語。依序聽到 4 句：『He, ja』（是啊）、『Bereyte』（準備好了）、『Des ware』（確實）、『Das ich soll』（遵命，我該做的）。", "原版村民點選／回應語音連播 4 句（約 4.4 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["土耳其人", "Turks", "turks", ["衣索比亞人", "馬雅人", "羅馬人"], "這是土耳其人（Turks）村民的原版語音，說的是土耳其語。依序聽到 4 句：『Efendim?』（大人？）、『Hazır』（準備好了）、『Tamam』（好的）、『Yaparım』（我來做）。", "原版村民點選／回應語音連播 4 句（約 3.6 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["維京人", "Vikings", "vikings", ["薩拉森人", "越南人", "朝鮮人"], "這是維京人（Vikings）村民的原版語音，說的是古諾爾斯語。依序聽到 4 句：『Já?』（是嗎？）、『Hvat?』（什麼？）、『Allt í lagi』（沒問題）、『Vil ek』（我願意）。", "原版村民點選／回應語音連播 4 句（約 3.3 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["阿茲特克人", "Aztecs", "aztecs", ["土耳其人", "塞爾特人", "葡萄牙人"], "這是阿茲特克人（Aztecs）村民的原版語音，說的是馬雅語系語言（遊戲內並非納瓦特爾語，確切語言未明）。依序聽到 4 句：『Oc?』（是嗎？）、『Cuh』（我這就去）、『Ajtsaq』（泥水匠）、『Aksay』（伐木工）。", "原版村民點選／回應語音連播 4 句（約 3.7 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["朝鮮人", "Koreans", "koreans", ["衣索比亞人", "維京人", "不列顛人"], "這是朝鮮人（Koreans）村民的原版語音，說的是韓語。依序聽到 4 句：『Jun-bi』（準備好了）、『Jeo-yo?』（我嗎？）、『Keuro-jyo』（遵命照做）、『Shil-shi』（執行命令）。", "原版村民點選／回應語音連播 4 句（約 3.1 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["馬雅人", "Maya", "maya", ["蒙古人", "條頓人", "羅馬人"], "這是馬雅人（Maya）村民的原版語音，說的是馬雅語系的基切語／卡克奇克爾語。依序聽到 4 句：『Achike』（什麼？）、『Tabij』（請說）、『Ütz k'a』（好）、『Ja' xtinb'än』（好的，我來做）。", "原版村民點選／回應語音連播 4 句（約 3.5 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["西班牙人", "Spanish", "spanish", ["中國人", "塞爾特人", "越南人"], "這是西班牙人（Spanish）村民的原版語音，說的是早期現代西班牙語。依序聽到 4 句：『Servidor』（聽候差遣）、『¿Mande?』（有何吩咐？）、『De grado』（樂意效勞）、『Plazme』（正合我意）。", "原版村民點選／回應語音連播 4 句（約 4.3 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["衣索比亞人", "Ethiopians", "ethiopians", ["日本人", "馬雅人", "波斯人"], "這是衣索比亞人（Ethiopians）村民的原版語音，說的是阿姆哈拉語。依序聽到 4 句：『Sälamneh』（你好）、『Zgju əne』（我準備好了）、『Əshi』（好的）、『Afäts'ämäwalähu』（我會完成）。", "原版村民點選／回應語音連播 4 句（約 4.9 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["葡萄牙人", "Portuguese", "portuguese", ["蒙古人", "薩拉森人", "條頓人"], "這是葡萄牙人（Portuguese）村民的原版語音，說的是葡萄牙語。依序聽到 3 句：『Sim?』（是嗎？）、『Estou pronto』（我準備好了）、『Entendido』（明白了）。", "原版村民點選／回應語音連播 3 句（約 4.8 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["越南人", "Vietnamese", "vietnamese", ["羅馬人", "日本人", "朝鮮人"], "這是越南人（Vietnamese）村民的原版語音，說的是越南語。依序聽到 4 句：『Dạ bẩm, có thảo dân』（是的，草民在此）、『Thảo dân xin chờ lệnh』（草民等候命令）、『Tuân mệnh』（遵命）、『Thảo dân đã rõ』（草民明白了）。", "原版村民點選／回應語音連播 4 句（約 4.9 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+["羅馬人", "Romans", "romans", ["阿茲特克人", "衣索比亞人", "薩拉森人"], "這是羅馬人（Romans）村民的原版語音，說的是拉丁語。依序聽到 4 句：『Salvē』（你好）、『Prōmptus』（準備好了）、『Rēctē』（正確）、『Cōnfestim faciam』（我立刻做）。", "原版村民點選／回應語音連播 4 句（約 4.7 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"],
+];
+VILLAGERS.forEach(function(v){
+  var q=makeQ("聽村民語音猜文明","聽這段村民語音，這是哪個文明的村民？",
+    v[0],v[3],v[4],3,{type:"villager",src:"assets/villagers/"+v[2]+".mp3",civ:v[0]},v[5]);
+  q.civ=v[0]; q.civEn=v[1];
+  BANK.push(q);
+});
+var CATEGORIES=["圖標辨識","聽音辨文明","看圖猜英雄","看奇觀猜文明","聽語音猜編號","聽村民語音猜文明","特色單位","特色科技","文明加成","戰役與歷史","綜合知識"];
 function catCount(cat){return BANK.filter(function(q){return q.cat===cat;}).length;}
 
 /* ============================================================
@@ -1320,7 +1393,7 @@ function themePlayer(src,eqEl,btn,statusEl,container,playLabel,playingText){
    ============================================================ */
 var $=function(id){return document.getElementById(id);};
 var MODES={
-  quick:{name:"快速賽",count:10,time:15},
+  quick:{name:"快速賽",count:11,time:15},
   practice:{name:"分類練習",count:10,time:25},
   survival:{name:"無盡生存",count:Infinity,time:14},
   civ:{name:"指定文明練習",count:0,time:25},
@@ -1344,7 +1417,7 @@ function stratified(plan){
 function buildDeck(mode){
   if(mode==="quick"){
     return stratified([["圖標辨識",1],["聽音辨文明",1],["看圖猜英雄",1],["看奇觀猜文明",1],
-      ["聽語音猜編號",1],["特色單位",1],["特色科技",1],["文明加成",1],["戰役與歷史",1],["綜合知識",1]]);
+      ["聽語音猜編號",1],["聽村民語音猜文明",1],["特色單位",1],["特色科技",1],["文明加成",1],["戰役與歷史",1],["綜合知識",1]]);
   }
   if(mode==="practice"){
     return pick(BANK.filter(function(q){return q.cat===selectedCat;}),10);
@@ -1371,13 +1444,16 @@ function startGame(mode,opts){
   game={
     mode:mode,cfg:cfg,deck:deck,idx:0,label:label,opts:opts||null,
     score:0,correct:0,answered:0,streak:0,bestStreak:0,
-    lives:3,timer:null,deadline:0,limit:cfg.time,locked:false
+    lives:3,timer:null,deadline:0,limit:cfg.time,locked:false,
+    /* 求助道具：每場每種各一次（50:50／提示／跳過），所有模式適用 */
+    lifelines:{fifty:1,hint:1,skip:1},lifelinesUsed:[],
+    eliminated:{},skipped:0
   };
   $("pill-mode").textContent=label;
   $("pill-lives").hidden=(mode!=="survival");
   /* 在點擊當下解鎖播放器；若第一題就是聽音題，nextQuestion 會同步播放 */
   var first=game.deck[0];
-  if(!(first&&first.visual&&(first.visual.type==="audio"||first.visual.type==="taunt")))unlockThemeAudio();
+  if(!(first&&first.visual&&(first.visual.type==="audio"||first.visual.type==="taunt"||first.visual.type==="villager")))unlockThemeAudio();
   show("game");
   nextQuestion();
 }
@@ -1391,9 +1467,12 @@ function nextQuestion(){
   if(game.idx>=game.deck.length){finishGame();return;}
   var q=game.deck[game.idx];
   game.locked=false;
+  game.eliminated={};
+  $("lifeline-hint").hidden=true;
+  $("lifeline-hint").textContent="";
   game.limit=currentLimit();
   /* 聽音與語音題要聽完片段，多給 6 秒（固定，不隨進度縮短） */
-  if(q.visual && (q.visual.type==="audio"||q.visual.type==="taunt")) game.limit+=6;
+  if(q.visual && (q.visual.type==="audio"||q.visual.type==="taunt"||q.visual.type==="villager")) game.limit+=6;
   $("pill-progress").textContent=(game.mode==="survival")
     ? "第 "+(game.idx+1)+" 題"
     : (game.idx+1)+" / "+game.deck.length;
@@ -1439,13 +1518,13 @@ function nextQuestion(){
     wimg.src=q.visual.src;
     wimg.alt="世界奇觀圖片線索";
     vis.appendChild(wimg);
-  }else if(q.visual && (q.visual.type==="audio"||q.visual.type==="taunt")){
+  }else if(q.visual && (q.visual.type==="audio"||q.visual.type==="taunt"||q.visual.type==="villager")){
     vis.hidden=false;
     var eq=document.createElement("div");eq.className="eq";eq.setAttribute("aria-hidden","true");
     for(var i=0;i<7;i++) eq.appendChild(document.createElement("i"));
     var btn=document.createElement("button");
     btn.type="button";btn.className="playbtn";
-    btn.textContent=(q.visual.type==="taunt")?"▶ 播放嘲諷語音":"▶ 播放主題音樂";
+    btn.textContent=(q.visual.type==="taunt")?"▶ 播放嘲諷語音":(q.visual.type==="villager"?"▶ 播放村民語音":"▶ 播放主題音樂");
     var status=document.createElement("p");
     status.className="audio-status";
     status.setAttribute("role","status");
@@ -1453,6 +1532,8 @@ function nextQuestion(){
     vis.appendChild(eq);vis.appendChild(btn);vis.appendChild(status);
     if(q.visual.type==="taunt"){
       themePlayer(q.visual.src,eq,btn,status,vis,"播放嘲諷語音","播放中（可暫停或重播）");
+    }else if(q.visual.type==="villager"){
+      themePlayer(q.visual.src,eq,btn,status,vis,"播放村民語音","播放中（連播 3–4 句，約 3–5 秒，可暫停或重播）");
     }else{
       themePlayer(civThemeSrc(q.visual.civ),eq,btn,status,vis);
     }
@@ -1466,12 +1547,13 @@ function nextQuestion(){
     var b=document.createElement("button");
     b.type="button";b.className="opt";
     var k=document.createElement("span");k.className="key";k.textContent=keys[i];
-    var t=document.createElement("span");t.textContent=opt;
+    var t=document.createElement("span");t.className="opt-text";t.textContent=opt;
     b.appendChild(k);b.appendChild(t);
     b.addEventListener("click",function(){answer(i);});
     box.appendChild(b);
   });
 
+  updateLifelines();
   startTimer();
 }
 
@@ -1502,9 +1584,182 @@ function startTimer(){
 }
 function stopTimer(){if(game&&game.timer){clearInterval(game.timer);game.timer=null;}}
 
+/* ============================================================
+   求助道具（每場每種各一次，所有模式適用）
+   1) fifty：刪掉兩個錯誤答案（50:50）
+   2) hint ：顯示一條不直接洩漏答案的提示
+   3) skip ：跳過此題，不算答錯、不中斷連對、不扣命
+   用過的道具該場不能再用，結算顯示用過哪些。
+   ============================================================ */
+var LIFELINE_NAMES={fifty:"50:50 刪掉兩個錯誤答案",hint:"給我提示",skip:"跳過此題"};
+function updateLifelines(){
+  ["fifty","hint","skip"].forEach(function(key){
+    var btn=$("life-"+key);
+    if(!btn)return;
+    var left=game?game.lifelines[key]:1;
+    var q=game?game.deck[game.idx]:null;
+    /* 選項少於 4 個時刪兩個會直接洩漏正解，50:50 先停用（不扣次數） */
+    var fiftyBlocked=(key==="fifty"&&q&&q.options.length<4);
+    btn.disabled=!game||game.locked||left<=0||fiftyBlocked;
+    var count=btn.querySelector(".life-count");
+    if(count)count.textContent=left>0?("剩 "+left+" 次"):"已使用";
+    btn.setAttribute("aria-label",LIFELINE_NAMES[key]+(left>0?"，剩 "+left+" 次":"，已使用"));
+  });
+}
+function useLifeline(key){
+  if(!game||game.locked||game.lifelines[key]<=0)return false;
+  game.lifelines[key]--;
+  game.lifelinesUsed.push(key);
+  return true;
+}
+function useFifty(){
+  if(!game||game.locked||game.lifelines.fifty<=0)return;
+  var q=game.deck[game.idx];
+  var wrong=[];
+  q.options.forEach(function(opt,i){
+    if(i!==q.answer&&!game.eliminated[i])wrong.push(i);
+  });
+  if(wrong.length<2)return; /* 刪不滿兩個就不扣次數 */
+  if(!useLifeline("fifty"))return;
+  shuffle(wrong).slice(0,2).forEach(function(i){
+    game.eliminated[i]=1;
+    var b=$("q-options").children[i];
+    if(b){b.disabled=true;b.classList.add("eliminated");}
+  });
+  updateLifelines();
+}
+function useHint(){
+  if(!useLifeline("hint"))return;
+  var box=$("lifeline-hint");
+  box.textContent=generateHint(game.deck[game.idx]);
+  box.hidden=false;
+  updateLifelines();
+}
+function useSkip(){
+  if(!useLifeline("skip"))return;
+  /* 不算答錯：answered／streak／lives 都不動，直接下一題 */
+  game.skipped++;
+  stopTimer();
+  stopTheme();
+  game.idx++;
+  nextQuestion();
+}
+
+/* 提示生成：依分類、所屬文明與解說關鍵字組一條線索，
+   圖片／音樂題給地區或時代方向；最後一道防線確保提示
+   不含正解原文，避免直接洩漏。 */
+var HINT_KEYWORDS=["城鎮中心","世界奇觀","攻城武器","火藥單位","第二特色單位","特色單位",
+  "軍事單位","額外傷害","伐木場","兵工廠","弩砲戰船","火戰船","民兵線","投石機",
+  "村民","僧侶","聖物","招降","騎兵","弓兵","步兵","駱駝","大象","海軍","船隻",
+  "農田","黃金","木材","食物","石料","石材","市集","市場","碼頭","軍營","射箭場","馬廄",
+  "修道院","大學","城堡","箭塔","城牆","建築","貿易","人口","時代","哨站","國王",
+  "嘲諷","森林","沙漠","視野","治療","修理","進貢","情報","命中率","箭雨","倒戈",
+  "射箭","研發","升級","偵查","防禦","攻擊","伐木","收入","價格"];
+function hintKeywords(q){
+  var ans=q.options[q.answer];
+  var usable=function(k){return k!==ans&&q.q.indexOf(k)<0;};
+  var inAns=HINT_KEYWORDS.filter(function(k){return usable(k)&&ans.indexOf(k)>=0;});
+  if(inAns.length){
+    /* 優先挑「也出現在其他選項裡」的關鍵詞：能縮小範圍，
+       但不會只指向正解一個選項 */
+    var scored=inAns.map(function(k){
+      var others=0;
+      q.options.forEach(function(o,i){if(i!==q.answer&&o.indexOf(k)>=0)others++;});
+      return {k:k,others:others};
+    });
+    scored.sort(function(a,b){
+      var sa=a.others===0?9:a.others, sb=b.others===0?9:b.others;
+      return sa-sb||b.k.length-a.k.length;
+    });
+    return [scored[0].k];
+  }
+  return HINT_KEYWORDS.filter(function(k){
+    return usable(k)&&(q.explain||"").indexOf(k)>=0;
+  }).slice(0,2);
+}
+function generateHint(q){
+  var ans=q.options[q.answer];
+  var row=null,nc=null,i;
+  for(i=0;i<CIVS.length;i++){
+    if(CIVS[i][F.zh]===q.civ||CIVS[i][F.en]===q.civEn||CIVS[i][F.zh]===ans){row=CIVS[i];break;}
+  }
+  if(!row)for(i=0;i<NEW_CIVS.length;i++){
+    if(NEW_CIVS[i][0]===q.civ||NEW_CIVS[i][0]===ans){nc=NEW_CIVS[i];break;}
+  }
+  var region=row?row[F.region]:(nc?nc[2]:"");
+  var focus=row?row[F.focus]:"";
+  var dlc=row?row[F.dlc]:(nc?nc[1]:"");
+  var civName=(q.civ&&q.civ!=="綜合")?q.civ:(row?row[F.zh]:(nc?nc[0]:""));
+  var hint="";
+  var regionEra=function(subject){
+    var parts=[];
+    if(region)parts.push("屬於「"+region+"」");
+    if(dlc)parts.push("隨《"+dlc+"》加入遊戲");
+    else if(focus)parts.push("定位偏向"+focus);
+    return parts.length?("提示："+subject+parts.join("，")+"。"):"";
+  };
+
+  if(q.cat==="聽語音猜編號"||(q.visual&&q.visual.type==="taunt")){
+    var n=(q.visual&&q.visual.num)?q.visual.num:parseInt(ans,10);
+    if(n===105)hint="提示：這是決定版中文配音的特殊三位數編號，不在 1–60 的常規範圍內。";
+    else if(n>=1){
+      var lo=Math.floor((n-1)/10)*10+1;
+      hint="提示：這句是"+(n<=42?"舊版台配":"決定版中文配音")+"，編號落在 "+lo+"–"+(lo+9)+" 之間。";
+    }
+  }else if(q.visual&&(q.visual.type==="shield"||q.visual.type==="audio"||
+             q.visual.type==="wonder"||q.visual.type==="villager")){
+    /* 圖片／音樂／語音猜文明：給地區與時代方向，不講文明名 */
+    hint=regionEra("這個文明");
+    if(hint&&focus&&dlc)hint=hint.replace(/。$/,"")+"，定位偏向"+focus+"。";
+  }else if(q.visual&&q.visual.type==="hero"){
+    hint=regionEra("這位英雄所屬的文明");
+  }else if(ans===civName||(row&&ans===row[F.zh])||(nc&&ans===nc[0])){
+    hint=regionEra("這個文明");
+    if(hint&&focus&&dlc)hint=hint.replace(/。$/,"")+"，定位偏向"+focus+"。";
+  }else if(row&&ans===row[F.region]){
+    hint="提示："+civName+"定位是"+focus+"文明，隨《"+dlc+"》加入遊戲；想想它的建築風格來自哪裡。";
+  }else if(row&&(ans===row[F.focus]+"文明"||ans===row[F.focus])){
+    hint=regionEra(civName);
+  }else if(row&&(ans==="《"+row[F.dlc]+"》"||ans===row[F.dlc]||ans===row[F.en])){
+    hint="提示："+civName+"屬於「"+region+"」，定位是"+focus+"文明。";
+  }else if(nc&&(ans===nc[1]||ans==="《"+nc[1]+"》")){
+    hint="提示："+civName+"屬於「"+region+"」。";
+  }else if(nc&&ans===nc[2]){
+    hint="提示："+civName+"隨《"+dlc+"》加入遊戲。";
+  }else if(row&&q.cat==="特色科技"){
+    var other=(ans===row[F.ct])?row[F.it]:((ans===row[F.it])?row[F.ct]:"");
+    if(other)hint="提示："+civName+"的另一項特色科技是「"+other+"」，想想同一文明另一個時代的科技。";
+  }else if(row&&q.cat==="特色單位"){
+    hint="提示："+civName+"是"+region+"的"+focus+"文明，特色科技是「"+row[F.ct]+"」與「"+row[F.it]+"」。";
+  }
+  if(!hint){
+    var kw=hintKeywords(q);
+    if(kw.length){
+      hint="提示：想想「"+kw.join("」與「")+"」這"+(kw.length>1?"兩個":"個")+
+        "關鍵詞，答案和它有關。";
+      if(civName&&ans!==civName)hint="提示：這題和"+civName+"有關；關鍵詞是「"+kw.join("」與「")+"」。";
+    }
+  }
+  if(!hint&&(row||nc)&&civName&&ans!==civName){
+    /* 關鍵詞也撈不到時，給所屬文明的地區／定位／時代方向 */
+    var facts=[];
+    if(region)facts.push("屬於「"+region+"」");
+    if(focus)facts.push("定位是"+focus+"文明");
+    if(dlc)facts.push("隨《"+dlc+"》加入遊戲");
+    if(facts.length)hint="提示：這題和"+civName+"有關，它"+facts.join("，")+"。";
+  }
+  if(!hint||(ans.length>=2&&hint.indexOf(ans)>=0)){
+    hint="提示：這是「"+q.cat+"」題，難度 "+"★".repeat(q.diff)+
+      "；先排除你最確定不對的選項，再從剩下的裡面挑。";
+  }
+  return hint;
+}
+
 function answer(choice){
   if(!game||game.locked)return;
+  if(choice>=0&&game.eliminated[choice])return; /* 已被 50:50 刪掉的選項不能選 */
   game.locked=true;
+  updateLifelines();
   stopTimer();
   stopTheme();
   var q=game.deck[game.idx];
@@ -2253,7 +2508,8 @@ function finishGame(){
     score:game.score,correct:game.correct,answered:game.answered,
     acc:Math.round(game.correct/answered*100),
     bestStreak:game.bestStreak,avg:avg,title:titleInfo.name,titleInfo:titleInfo,saved:false,
-    playerName:"",boardRank:0
+    playerName:"",boardRank:0,
+    lifelinesUsed:game.lifelinesUsed.slice(),skipped:game.skipped
   };
   pendingEntry=null;pendingRetries=0;myEntryId=null;
   $("result-mode").textContent=lastResult.mode;
@@ -2270,6 +2526,19 @@ function finishGame(){
   $("r-acc").textContent=lastResult.acc+"%";
   $("r-streak").textContent=lastResult.bestStreak;
   $("r-avg").textContent=lastResult.avg;
+  var lifeBox=$("r-lifelines");
+  lifeBox.innerHTML="";
+  if(lastResult.lifelinesUsed.length){
+    var usedNames=lastResult.lifelinesUsed.map(function(k){return LIFELINE_NAMES[k];});
+    lifeBox.appendChild(document.createTextNode("本場用過的求助道具："));
+    var lb=document.createElement("b");
+    lb.textContent=usedNames.join("、");
+    lifeBox.appendChild(lb);
+    if(lastResult.skipped>0)
+      lifeBox.appendChild(document.createTextNode("（跳過 "+lastResult.skipped+" 題，不計入正確率）"));
+  }else{
+    lifeBox.textContent="本場沒有使用求助道具，三種求助都還留著。";
+  }
   $("result-toast").textContent="";
   var isSurvival=(game.mode==="survival");
   $("submit-box").hidden=!isSurvival;
@@ -2750,7 +3019,7 @@ renderBankStats();
    解說, 難度, 素材, 提示}, ... ] }，正解填文字（須與選項之一
    相同，遊戲會自動打亂選項順序）；素材填 ""（文字題）或
    "圖標:Britons"／"音樂:Britons"／"英雄圖:william-wallace"／
-   "奇觀圖:britons"／"語音:11"。
+   "奇觀圖:britons"／"語音:11"／"村民語音:Britons"。
    ============================================================ */
 var bankSource="builtin"; /* builtin=內建題庫 external=questions.json */
 function renderBankSource(){
@@ -2808,6 +3077,14 @@ function parseExtMedia(raw,answer){
     if(!((tnum>=1&&tnum<=60)||tnum===105))return null;
     return {visual:{type:"taunt",src:"assets/taunts/"+tnum+".mp3",num:tnum},
       hint:"中文嘲諷語音（1–42 號舊版台配、43 號起決定版中文配音），可重複播放；語音題多給 6 秒。"};
+  }
+  if(type==="村民語音"||type==="村民"||lt==="villager"){
+    var vc=findCivByName(arg);
+    var vslug=vc?civSlug(vc):arg.replace(/^.*\//,"").replace(/\.(mp3|ogg|wav)$/i,"").toLowerCase();
+    if(vslug==="inca")vslug="incas";
+    if(!/^[a-z0-9][a-z0-9-]*$/.test(vslug))return null;
+    return {visual:{type:"villager",src:"assets/villagers/"+vslug+".mp3",civ:vc?vc[F.zh]:answer},
+      hint:"原版村民點選／回應語音連播 3–4 句（約 3–5 秒），可重複播放；最高難度，語音題多給 6 秒。選項來自不同語系。"};
   }
   if(type==="英雄圖"||type==="英雄"||lt==="hero"){
     var slug=arg.replace(/^.*\//,"").replace(/\.(jpg|jpeg|png|webp)$/i,"");
@@ -2868,7 +3145,7 @@ function parseExternalBank(data){
   });
   /* 有效題數太少、或超過兩成題目格式壞掉，視為整份異常 */
   if(out.length<100||out.length<list.length*0.8)return null;
-  /* 十大分類每類至少一題，否則分類練習會無題可出 */
+  /* 十一大分類每類至少一題，否則分類練習會無題可出 */
   for(var i=0;i<CATEGORIES.length;i++){
     var found=false;
     for(var j=0;j<out.length;j++)if(out[j].cat===CATEGORIES[i]){found=true;break;}
@@ -3087,16 +3364,16 @@ function renderSearch(){
       wimg2.src=q.visual.src;wimg2.alt="題目使用的世界奇觀圖";wimg2.loading="lazy";
       mediaW.appendChild(wimg2);
       item.appendChild(mediaW);
-    }else if(q.visual&&(q.visual.type==="audio"||q.visual.type==="taunt")){
+    }else if(q.visual&&(q.visual.type==="audio"||q.visual.type==="taunt"||q.visual.type==="villager")){
       var media2=document.createElement("div");media2.className="result-media";
       var play=document.createElement("button");
       play.type="button";play.className="ghostbtn";
-      play.textContent=(q.visual.type==="taunt")?"▶ 試聽嘲諷語音":"▶ 試聽主題音樂";
+      play.textContent=(q.visual.type==="taunt")?"▶ 試聽嘲諷語音":(q.visual.type==="villager"?"▶ 試聽村民語音":"▶ 試聽主題音樂");
       var slot=document.createElement("span");
       play.addEventListener("click",function(){
         themeAudio.pause();
         themeAudio.muted=false;themeAudio.volume=1;
-        var src=(q.visual.type==="taunt")?q.visual.src:civThemeSrc(q.visual.civ);
+        var src=(q.visual.type==="taunt"||q.visual.type==="villager")?q.visual.src:civThemeSrc(q.visual.civ);
         if(themeAudio.getAttribute("src")!==src){themeAudio.src=src;themeAudio.load();}
         else{try{themeAudio.currentTime=0;}catch(e){}}
         slot.appendChild(themeAudio);
@@ -3160,13 +3437,16 @@ document.querySelectorAll(".mode").forEach(function(btn){
   btn.addEventListener("click",function(){startGame(btn.getAttribute("data-mode"));});
 });
 $("practice-start").addEventListener("click",function(){startGame("practice");});
+$("life-fifty").addEventListener("click",useFifty);
+$("life-hint").addEventListener("click",useHint);
+$("life-skip").addEventListener("click",useSkip);
 $("next-btn").addEventListener("click",function(){
   if(game.mode==="survival"&&game.lives<=0){finishGame();return;}
   game.idx++;
   nextQuestion();
 });
 $("quit-btn").addEventListener("click",function(){
-  if(game.answered===0){stopTimer();stopTheme();show("home");return;}
+  if(game.answered===0&&game.skipped===0){stopTimer();stopTheme();show("home");return;}
   finishGame();
 });
 $("again-btn").addEventListener("click",function(){
@@ -3201,6 +3481,9 @@ $("copy-btn").addEventListener("click",function(){
   var text="「世紀帝國2 知識+」挑戰\n"+name+" 在「"+lastResult.mode+"」拿下 "+lastResult.score+" 分"
     +"（答對 "+lastResult.correct+"/"+lastResult.answered+"，正確率 "+lastResult.acc+"%，最高連對 "+lastResult.bestStreak+"）"
     +"\n稱號：第 "+lastResult.titleInfo.tier+" 階「"+lastResult.title+"」。"
+    +(lastResult.lifelinesUsed&&lastResult.lifelinesUsed.length
+      ?"用過求助道具："+lastResult.lifelinesUsed.map(function(k){return LIFELINE_NAMES[k];}).join("、")+"。"
+      :"全程沒用求助道具。")
     +(lastResult.saved&&lastResult.boardRank>0?"線上排行榜第 "+lastResult.boardRank+" 名。":"")
     +(lastResult.modeKey==="survival"?"你能在無盡生存超越嗎？":"你能超越嗎？");
   var done=function(){$("result-toast").textContent="挑戰成績已複製，貼給朋友比一比！";};
