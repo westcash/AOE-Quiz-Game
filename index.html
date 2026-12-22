@@ -201,6 +201,8 @@ details.guide b{color:var(--ink)}
   box-shadow:inset 0 0 0 6px rgba(168,123,30,.18),0 14px 28px rgba(46,38,18,.28);
 }
 .civ-icon{width:148px;height:148px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.hero-img{width:min(560px,100%);max-height:340px;object-fit:contain;border-radius:12px;
+  border:2px solid var(--gold);background:#e8dcc0;box-shadow:0 14px 28px rgba(46,38,18,.28)}
 .playbtn{
   display:inline-flex;align-items:center;gap:10px;background:var(--btn);color:var(--btn-ink);
   border:none;border-radius:999px;padding:14px 26px;min-height:54px;font-weight:900;font-size:16px;
@@ -319,6 +321,7 @@ details.guide b{color:var(--ink)}
 .result-explain{margin:11px 0 0;color:var(--muted);font-size:14px;line-height:1.7}
 .result-media{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:11px}
 .result-media img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(0,0,0,.3))}
+.result-media img.hero-thumb{width:min(320px,100%);height:auto;max-height:200px;border-radius:10px;border:1.5px solid var(--gold);background:#e8dcc0;filter:none}
 .result-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
 .result-actions .ghostbtn{min-height:44px;padding:9px 16px;font-size:14.5px}
 footer{margin-top:26px;color:var(--muted);font-size:12.5px;line-height:1.8;text-align:center}
@@ -333,11 +336,11 @@ footer a{color:var(--gold);font-weight:700}
     <header class="hero">
       <p class="kicker">AGE OF EMPIRES II : DEFINITIVE EDITION — FAN QUIZ</p>
       <h1>世紀帝國 2 決定版<br><span class="accent">文明問答競技場</span></h1>
-      <p class="lede">看原版文明圖標猜文明、聽原版主題音樂辨文明、特色單位與科技加成連環考。答得越快、連對越多，分數越高——從被狼追的村民一路晉升到傳說中的帝王。</p>
+      <p class="lede">看原版文明圖標猜文明、聽原版主題音樂辨文明、看戰役主角圖猜英雄，特色單位與科技加成連環考。答得越快、連對越多，分數越高——從被狼追的村民一路晉升到傳說中的帝王。</p>
       <div class="stats">
         <div class="stat"><b id="stat-total">—</b><span>題庫總題數</span></div>
         <div class="stat"><b>50 + 12</b><span>核心文明＋新擴充線索</span></div>
-        <div class="stat"><b>7 大分類</b><span>圖標・聽音・科技・戰役…</span></div>
+        <div class="stat"><b>8 大分類</b><span>圖標・聽音・英雄・科技…</span></div>
         <div class="stat"><b>5 種玩法</b><span>生存排名・指定文明・搜尋…</span></div>
       </div>
     </header>
@@ -356,7 +359,7 @@ footer a{color:var(--gold);font-weight:700}
           <button class="mode" data-mode="quick" type="button">
             <div class="glyph" aria-hidden="true">⚔</div>
             <h3>快速賽</h3>
-            <p>10 題暖身，必含看圖標與聽音樂各一題，適合先摸清題庫手感。</p>
+            <p>10 題暖身，必含看圖標、聽音樂與看圖猜英雄各一題，適合先摸清題庫手感。</p>
             <span class="meta">10 題・每題 15 秒</span>
           </button>
           <button class="mode" data-mode="practice" type="button">
@@ -373,10 +376,11 @@ footer a{color:var(--gold);font-weight:700}
         <button class="bigbtn" id="practice-start" type="button">開始練習</button>
 
         <details class="guide">
-          <summary>聽音與圖標怎麼判讀？（判讀指南）</summary>
+          <summary>聽音、圖標與英雄圖怎麼判讀？（判讀指南）</summary>
           <ul>
             <li><b>聽音辨文明</b>：播放的是《決定版》每個文明專屬的原版主題音樂（就是選文明與開局時聽到的那首），節錄開頭約 12 秒，可重複播放；聽音題會多給 6 秒作答時間。選項多來自同一地區，靠旋律與樂器分辨。</li>
             <li><b>看圖標猜文明</b>：顯示的是《決定版》原版文明圖標；例如藍底金百合是法蘭克人、菊紋是日本人、綠底新月是土耳其人、蜀魏吳直接寫在圖標上。</li>
+            <li><b>看圖猜英雄</b>：顯示的是各戰役主角的原版專屬插畫（戰役選單與過場的主角圖，已裁掉名字文字）；例如身旁有狼的是成吉思汗、舉起皇冠的是巴巴羅薩、獨眼的是揚·傑式卡。選項多來自同地區或同時代的英雄。</li>
             <li><b>計分</b>：基礎分依難度 100／150／200，另加剩餘時間獎勵（最高 50）與連對獎勵（每連對 +10，最高 50）。</li>
           </ul>
         </details>
@@ -398,7 +402,7 @@ footer a{color:var(--gold);font-weight:700}
 
     <section class="card" aria-labelledby="civ-h">
       <h2 id="civ-h">指定文明練習</h2>
-      <p class="sub">選一個文明，專攻屬於它的全部題目：特色單位、特色科技、文明加成、圖標、聽音與戰役歷史一次練完。也可以先看下方資料卡核對該文明的單位與科技。</p>
+      <p class="sub">選一個文明，專攻屬於它的全部題目：特色單位、特色科技、文明加成、圖標、聽音、戰役主角與戰役歷史一次練完。也可以先看下方資料卡核對該文明的單位與科技。</p>
       <div class="tool-row">
         <input id="civ-filter" type="search" placeholder="篩選文明：輸入中文或英文，例如 馬利 / Malians" aria-label="篩選文明" autocomplete="off">
       </div>
@@ -430,12 +434,12 @@ footer a{color:var(--gold);font-weight:700}
 
     <section class="card" aria-labelledby="bank-h">
       <h2 id="bank-h">題庫總覽</h2>
-      <p class="sub" id="bank-sub">題庫依最新正式版 Update 188329（2026 年 10 月 27 日）核對，涵蓋 56 個核心文明（至《維京傳奇》）：其中 50 個含原版文明圖標與原版主題音樂，馬普切、穆伊斯卡、圖皮、丹麥、撒克遜、瓦蘭吉等新文明為文字題；另含《編年史：希臘之戰》《編年史：亞歷山大大帝》文明線索題。</p>
+      <p class="sub" id="bank-sub">題庫依最新正式版 Update 188329（2026 年 10 月 27 日）核對，涵蓋 56 個核心文明（至《維京傳奇》）：其中 50 個含原版文明圖標與原版主題音樂，馬普切、穆伊斯卡、圖皮、丹麥、撒克遜、瓦蘭吉等新文明為文字題；另含《編年史：希臘之戰》《編年史：亞歷山大大帝》文明線索題，以及 40 題「看圖猜英雄」（原版戰役主角插畫）。</p>
       <div id="bank-rows"></div>
     </section>
 
     <footer>
-      非官方、非商業粉絲作品。文明圖標與主題音樂片段（每首節錄開頭約 12 秒供辨識）取自《世紀帝國 2 決定版》原版素材，經 Age of Empires Wiki 取得。文明加成與科技敘述為簡化版，實際數值以遊戲最新版本為準。<br>
+      非官方、非商業粉絲作品。文明圖標、主題音樂片段（每首節錄開頭約 12 秒供辨識）與戰役主角插畫取自《世紀帝國 2 決定版》原版素材。文明加成與科技敘述為簡化版，實際數值以遊戲最新版本為準。<br>
       Age of Empires II: Definitive Edition © Microsoft Corporation. 世紀帝國2決定版問答遊戲 was created under Microsoft's
       <a href="http://www.xbox.com/en-GB/developers/rules" target="_blank" rel="noopener">“Game Content Usage Rules”</a>
       using assets from Age of Empires II: Definitive Edition, and it is not endorsed by or affiliated with Microsoft.
@@ -968,7 +972,66 @@ NEW_CIV_Q.forEach(function(g){
   BANK.push(q);
 });
 
-var CATEGORIES=["圖標辨識","聽音辨文明","特色單位","特色科技","文明加成","戰役與歷史","綜合知識"];
+/* ============================================================
+   看圖猜英雄：各戰役主角的原版專屬插畫（戰役選單／過場主角圖，
+   已裁掉圖片上的名字文字），存於 assets/heroes/<slug>.jpg。
+   [slug, 主角（繁中官方譯名）, 所屬文明, 戰役名, [同地區／同時代干擾選項], 難度]
+   找不到原版主角圖、或主角圖沒有主角本人的戰役（如伽者瑪達只有
+   神廟圖、尤迪特只有商隊圖）不出題，不以普通單位圖標冒充。
+   ============================================================ */
+var HEROES=[
+["william-wallace","威廉·華勒斯","塞爾特人","威廉·華勒斯",["愛德華一世","羅伯特·布魯斯","哈拉爾·哈德拉達"],1],
+["joan-of-arc","聖女貞德","法蘭克人","聖女貞德",["雅德維加","塔瑪爾女王","埃爾·熙德"],1],
+["saladin","薩拉丁","薩拉森人","薩拉丁",["塔里克·伊本·齊亞德","帖木兒","巴布爾"],1],
+["genghis-khan","成吉思汗","蒙古人","成吉思汗",["帖木兒","阿提拉","可泰安汗"],1],
+["barbarossa","巴巴羅薩","條頓人","巴巴羅薩",["愛德華一世","威廉·華勒斯","阿爾吉爾達斯"],2],
+["attila","阿提拉","匈奴人","阿提拉",["成吉思汗","阿拉里克","可泰安汗"],1],
+["el-cid","埃爾·熙德","西班牙人","埃爾·熙德",["塔里克·伊本·齊亞德","聖女貞德","弗朗西斯科·德·阿爾梅達"],2],
+["montezuma","蒙特祖馬","阿茲特克人","蒙特祖馬",["帕查庫蒂","勞塔羅","帕坎奇克"],1],
+["alaric","阿拉里克","哥德人","阿拉里克",["阿提拉","德古拉","哈拉爾·哈德拉達"],2],
+["dracula","德古拉","斯拉夫人","德古拉",["伊瓦依洛","阿拉里克","揚·傑式卡"],2],
+["sforza","弗朗切斯科·斯福爾扎","義大利人","斯福爾扎",["埃爾·熙德","巴巴羅薩","弗朗西斯科·德·阿爾梅達"],3],
+["prithviraj","普里特維拉吉","瞿折羅人","普里特維拉吉",["巴布爾","拉金德拉一世","德瓦帕拉"],3],
+["tariq","塔里克·伊本·齊亞德","柏柏人","塔里克·伊本·齊亞德",["薩拉丁","埃爾·熙德","松迪亞塔"],3],
+["sundjata","松迪亞塔","馬利人","松迪亞塔",["塔里克·伊本·齊亞德","薩拉丁","帕坎奇克"],2],
+["almeida","弗朗西斯科·德·阿爾梅達","葡萄牙人","弗朗西斯科·德·阿爾梅達",["埃爾·熙德","弗朗切斯科·斯福爾扎","莽應龍"],3],
+["bayinnaung","莽應龍","緬甸人","莽應龍",["蘇利耶跋摩一世","黎利","拉金德拉一世"],3],
+["suryavarman","蘇利耶跋摩一世","高棉人","吳哥窟的蘇利耶跋摩",["莽應龍","黎利","德瓦帕拉"],2],
+["le-loi","黎利","越南人","黎利",["蘇利耶跋摩一世","莽應龍","劉備"],3],
+["ivaylo","伊瓦依洛","保加利亞人","伊瓦依洛",["德古拉","可泰安汗","阿爾吉爾達斯"],3],
+["kotyan","可泰安汗","庫曼人","可泰安汗",["成吉思汗","阿提拉","伊瓦依洛"],3],
+["pachacuti","帕查庫蒂","印加人","帕查庫蒂",["蒙特祖馬","勞塔羅","阿拉里波亞"],2],
+["tamerlane","帖木兒","韃靼人","帖木兒",["成吉思汗","巴布爾","薩拉丁"],2],
+["jadwiga","雅德維加","波蘭人","雅德維加",["塔瑪爾女王","聖女貞德","揚·傑式卡"],2],
+["jan-zizka","揚·傑式卡","波希米亞人","揚·傑式卡",["雅德維加","阿爾吉爾達斯","德古拉"],2],
+["algirdas","阿爾吉爾達斯","立陶宛人","大公爵",["雅德維加","揚·傑式卡","伊瓦依洛"],3],
+["babur","巴布爾","印度斯坦人","巴布爾",["帖木兒","普里特維拉吉","拉金德拉一世"],2],
+["rajendra","拉金德拉一世","達羅毗荼人","拉金德拉",["德瓦帕拉","普里特維拉吉","蘇利耶跋摩一世"],3],
+["devapala","德瓦帕拉","孟加拉人","德瓦帕拉",["拉金德拉一世","普里特維拉吉","巴布爾"],3],
+["tamar","塔瑪爾女王","喬治亞人","塔瑪爾",["托羅斯大帝","雅德維加","聖女貞德"],2],
+["thoros","托羅斯大帝","亞美尼亞人","托羅斯大帝",["塔瑪爾女王","薩拉丁","巴巴羅薩"],3],
+["edward-longshanks","愛德華一世","不列顛人","愛德華長腿",["威廉·華勒斯","巴巴羅薩","聖女貞德"],2],
+["alexander","亞歷山大大帝","馬其頓人","亞歷山大大帝（編年史）",["阿拉里克","巴巴羅薩","阿提拉"],1],
+["harald-hardrada","哈拉爾·哈德拉達","丹麥人","哈拉爾·哈德拉達（維京傳奇）",["威廉·華勒斯","阿拉里克","愛德華一世"],2],
+["lautaro","勞塔羅","馬普切人","勞塔羅（最後的酋長）",["帕坎奇克","阿拉里波亞","帕查庫蒂"],3],
+["arariboia","阿拉里波亞","圖皮人","阿拉里波亞（最後的酋長）",["勞塔羅","帕坎奇克","蒙特祖馬"],3],
+["pacanchique","帕坎奇克","穆伊斯卡人","黃金國（最後的酋長）",["勞塔羅","阿拉里波亞","松迪亞塔"],3],
+["liu-bei","劉備","蜀國","劉備（三國）",["孫堅","黎利","成吉思汗"],1],
+["sun-jian","孫堅","吳國","孫氏家族（三國）",["劉備","曹操","黎利"],2],
+["cao-cao","曹操","魏國","曹操（三國）",["劉備","孫堅","黎利"],1],
+["yodit","尤迪特","衣索比亞人","尤迪特",["松迪亞塔","塔瑪爾女王","雅德維加"],3]
+];
+HEROES.forEach(function(h){
+  var q=makeQ("看圖猜英雄","看這張戰役主角圖，這位英雄是誰？",
+    h[1],h[4],
+    "圖中是「"+h[1]+"」，《"+h[3]+"》戰役主角，使用"+h[2]+"文明。圖片為《決定版》原版戰役主角插畫。",
+    h[5],{type:"hero",src:"assets/heroes/"+h[0]+".jpg",name:h[1]},
+    "《決定版》原版戰役主角插畫（已裁掉名字文字）。");
+  q.civ=h[2]; q.civEn="";
+  BANK.push(q);
+});
+
+var CATEGORIES=["圖標辨識","聽音辨文明","看圖猜英雄","特色單位","特色科技","文明加成","戰役與歷史","綜合知識"];
 function catCount(cat){return BANK.filter(function(q){return q.cat===cat;}).length;}
 
 /* ============================================================
@@ -1098,8 +1161,8 @@ function stratified(plan){
 }
 function buildDeck(mode){
   if(mode==="quick"){
-    return stratified([["圖標辨識",1],["聽音辨文明",1],["特色單位",2],
-      ["特色科技",2],["文明加成",2],["戰役與歷史",1],["綜合知識",1]]);
+    return stratified([["圖標辨識",1],["聽音辨文明",1],["看圖猜英雄",1],["特色單位",2],
+      ["特色科技",1],["文明加成",2],["戰役與歷史",1],["綜合知識",1]]);
   }
   if(mode==="practice"){
     return pick(BANK.filter(function(q){return q.cat===selectedCat;}),10);
@@ -1179,6 +1242,13 @@ function nextQuestion(){
     img.width=148;img.height=148;
     disc.appendChild(img);
     vis.appendChild(disc);
+  }else if(q.visual && q.visual.type==="hero"){
+    vis.hidden=false;
+    var himg=document.createElement("img");
+    himg.className="hero-img";
+    himg.src=q.visual.src;
+    himg.alt="戰役主角插畫線索";
+    vis.appendChild(himg);
   }else if(q.visual && q.visual.type==="audio"){
     vis.hidden=false;
     var eq=document.createElement("div");eq.className="eq";eq.setAttribute("aria-hidden","true");
@@ -1904,6 +1974,13 @@ function renderSearch(){
       img.src=civIconSrc(q.visual.civ);img.alt="題目使用的文明圖標";img.width=76;img.height=76;
       media.appendChild(img);
       item.appendChild(media);
+    }else if(q.visual&&q.visual.type==="hero"){
+      var mediaH=document.createElement("div");mediaH.className="result-media";
+      var himg2=document.createElement("img");
+      himg2.className="hero-thumb";
+      himg2.src=q.visual.src;himg2.alt="題目使用的戰役主角圖";himg2.loading="lazy";
+      mediaH.appendChild(himg2);
+      item.appendChild(mediaH);
     }else if(q.visual&&q.visual.type==="audio"){
       var media2=document.createElement("div");media2.className="result-media";
       var play=document.createElement("button");
