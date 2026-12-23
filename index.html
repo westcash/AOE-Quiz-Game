@@ -86,6 +86,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .card .sub{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.65}
 section.card{margin-top:18px}
 .grid section.card,.grid aside.card{margin-top:0}
+/* 桌機兩欄：排行榜欄固定與左欄等高（列高只由左欄決定），
+   排行榜超出部分在表格區內捲動，標題／說明／稱號按鈕固定可見；
+   手機單欄維持自然高度，不套用。 */
+@media (min-width:861px){
+  .grid{align-items:stretch}
+  .grid>aside.card{position:relative;padding:0}
+  .board-col{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;overflow:hidden}
+  .board-col>*{flex:none}
+  #board-wrap{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;
+    scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  #board-wrap::-webkit-scrollbar{width:8px}
+  #board-wrap::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+  #board-wrap table.board thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+}
+@media print{
+  .board-col{position:static}
+  #board-wrap{overflow:visible}
+}
 
 /* ---------- modes ---------- */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -102,6 +120,26 @@ section.card{margin-top:18px}
 .mode .meta{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;
   color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 10px}
 .mode.featured{border-color:var(--gold);background:linear-gradient(160deg,var(--panel2),rgba(201,154,46,.16));grid-column:1/-1}
+
+/* ---------- 自動跳題（無盡生存） ---------- */
+.auto-next{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;
+  margin-top:12px;padding:11px 14px;border:1.5px dashed var(--gold);
+  border-radius:12px;background:rgba(201,154,46,.10);font-size:14px;
+}
+.auto-next .auto-check{display:inline-flex;align-items:center;gap:8px;font-weight:900;cursor:pointer;min-height:36px}
+.auto-next input[type="checkbox"]{width:20px;height:20px;accent-color:var(--gold);cursor:pointer;flex:none}
+.auto-next .auto-secs{display:inline-flex;gap:6px;align-items:center}
+.auto-next .auto-secs label{
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;
+  border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;min-height:36px;
+  background:var(--panel);
+}
+.auto-next .auto-secs input{accent-color:var(--gold);width:16px;height:16px;cursor:pointer;margin:0}
+.auto-next .auto-secs label:has(input:checked){border-color:var(--gold);color:var(--gold);background:rgba(201,154,46,.16)}
+.auto-next .auto-secs label:has(input:disabled){opacity:.45;cursor:not-allowed}
+.auto-next .auto-note{color:var(--muted);font-size:13px;line-height:1.55}
+.auto-next.in-game{margin-top:14px;padding:8px 12px}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{
@@ -483,7 +521,7 @@ footer a{color:var(--gold);font-weight:700}
           <button class="mode featured" data-mode="survival" type="button">
             <div class="glyph" aria-hidden="true">♜</div>
             <h3>無盡生存・線上排名</h3>
-            <p>答錯或超時扣一條命，3 條命用完結束；每題固定 14 秒（聽音、語音與村民語音題 20 秒），不會越答越短。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
+            <p>答錯或超時扣一條命，3 條命用完結束；每題固定 14 秒（聽音、語音與村民語音題 20 秒），不會越答越短。答完預設 3 秒自動跳下一題，可在下方取消或改 5 秒。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
             <span class="meta">無限題・3 條命・每題 14 秒・線上排行榜</span>
           </button>
           <button class="mode" data-mode="quick" type="button">
@@ -498,6 +536,15 @@ footer a{color:var(--gold);font-weight:700}
             <p>先在下方挑一個分類專攻，時限寬鬆，附完整解說，適合補弱項。</p>
             <span class="meta">10 題・每題 25 秒</span>
           </button>
+        </div>
+
+        <div class="auto-next" id="auto-next-home">
+          <label class="auto-check"><input type="checkbox" id="auto-check-home">自動跳題（無盡生存）</label>
+          <span class="auto-secs" role="radiogroup" aria-label="自動跳題秒數">
+            <label><input type="radio" name="auto-secs-home" value="3">3 秒</label>
+            <label><input type="radio" name="auto-secs-home" value="5">5 秒</label>
+          </span>
+          <span class="auto-note">預設開啟：答完題倒數自動進下一題（也可手動按「下一題」提前跳）；取消打勾就手動跳。設定會記住。</span>
         </div>
 
         <h2 style="margin-top:24px">分類練習</h2>
@@ -522,6 +569,7 @@ footer a{color:var(--gold);font-weight:700}
       </section>
 
       <aside class="card" aria-labelledby="board-h">
+       <div class="board-col">
         <h2 id="board-h">線上排行榜</h2>
         <p class="sub">無盡生存結束後輸入名字即可登榜。所有打開這個連結的玩家共用同一份排行榜，不用註冊。</p>
         <div class="board-status" id="status-home"><span class="dot" aria-hidden="true"></span><span class="board-status-text">載入線上排行榜中…</span><button class="refresh-btn refresh-board" type="button">重新整理</button></div>
@@ -529,6 +577,7 @@ footer a{color:var(--gold);font-weight:700}
         <p class="rank-note">排行榜顯示前 10 名，稱號依分數分 20 階。玩家不用註冊，成績送出後所有人都能看到，重新整理或換裝置都不會消失；公開登榜適合朋友同樂，不適合正式競賽獎勵排名。</p>
         <h2 style="margin-top:20px;font-size:17px">稱號階梯（20 階）</h2>
         <button class="title-open-btn" id="tiers-open" type="button" aria-haspopup="dialog">查看 20 階稱號與分數門檻<span>每階距離遞增，越後面需要越多分；答題時點上方稱號也能看</span></button>
+       </div>
       </aside>
     </div>
 
@@ -623,6 +672,14 @@ footer a{color:var(--gold);font-weight:700}
         <button class="bigbtn" id="next-btn" type="button" hidden>下一題</button>
         <button class="ghostbtn" id="report-btn" type="button" hidden>回報錯誤</button>
         <button class="ghostbtn" id="quit-btn" type="button">結束本場</button>
+      </div>
+      <div class="auto-next in-game" id="auto-next-game" hidden>
+        <label class="auto-check"><input type="checkbox" id="auto-check-game">自動跳題</label>
+        <span class="auto-secs" role="radiogroup" aria-label="自動跳題秒數">
+          <label><input type="radio" name="auto-secs-game" value="3">3 秒</label>
+          <label><input type="radio" name="auto-secs-game" value="5">5 秒</label>
+        </span>
+        <span class="auto-note">答完後倒數自動進下一題，也可手動按「下一題」提前跳。</span>
       </div>
     </section>
   </div>
@@ -1535,6 +1592,90 @@ var searchResults=[]; /* 目前搜尋命中的題目 */
 var searchQuery="";
 var lastResult=null;
 
+/* 自動跳題（僅無盡生存）：預設打勾啟用、3 秒，答完後倒數自動進下一題，
+   也可手動按「下一題」提前跳；取消打勾維持手動。設定存 localStorage 記住。 */
+var AUTO_NEXT_KEY="aoe2-quiz-auto-next";
+var autoNext={enabled:true,delay:3};
+try{
+  var savedAuto=JSON.parse(localStorage.getItem(AUTO_NEXT_KEY)||"null");
+  if(savedAuto){
+    autoNext.enabled=!!savedAuto.enabled;
+    autoNext.delay=(savedAuto.delay===5)?5:3;
+  }
+}catch(e){}
+var autoNextTimer=null,autoNextDeadline=0,autoNextPausedRemain=null,autoNextBaseLabel="下一題";
+function saveAutoNext(){
+  try{localStorage.setItem(AUTO_NEXT_KEY,JSON.stringify(autoNext));}catch(e){}
+}
+function syncAutoNextUI(){
+  ["home","game"].forEach(function(where){
+    var check=$("auto-check-"+where);
+    if(check)check.checked=autoNext.enabled;
+    document.querySelectorAll('input[name="auto-secs-'+where+'"]').forEach(function(r){
+      r.checked=(parseInt(r.value,10)===autoNext.delay);
+      r.disabled=!autoNext.enabled;
+    });
+  });
+}
+function restoreNextLabel(){
+  var nb=$("next-btn");
+  if(nb&&!nb.hidden)nb.textContent=autoNextBaseLabel;
+}
+function cancelAutoNext(){
+  if(autoNextTimer){clearInterval(autoNextTimer);autoNextTimer=null;}
+  autoNextPausedRemain=null;
+  restoreNextLabel();
+}
+function scheduleAutoNext(remainSec){
+  cancelAutoNext();
+  if(!autoNext.enabled||!game||game.mode!=="survival"||!game.locked)return;
+  if($("next-btn").hidden||!$("report-panel").hidden||!$("title-modal").hidden)return;
+  var remain=(typeof remainSec==="number"&&remainSec>0)?remainSec:autoNext.delay;
+  autoNextDeadline=Date.now()+remain*1000;
+  var tick=function(){
+    var left=Math.max(0,(autoNextDeadline-Date.now())/1000);
+    if(left<=0){advanceQuestion();return;}
+    $("next-btn").textContent=autoNextBaseLabel+"（"+Math.ceil(left)+" 秒後自動跳題）";
+  };
+  tick();
+  autoNextTimer=setInterval(tick,100);
+}
+/* 開回報面板／稱號視窗時暫停倒數，關閉後從剩餘秒數繼續 */
+function pauseAutoNext(){
+  if(!autoNextTimer)return;
+  autoNextPausedRemain=Math.max(0.1,(autoNextDeadline-Date.now())/1000);
+  clearInterval(autoNextTimer);autoNextTimer=null;
+}
+function resumeAutoNext(){
+  if(autoNextPausedRemain===null)return;
+  if(!$("report-panel").hidden||!$("title-modal").hidden)return; /* 還有面板開著，先不恢復 */
+  var remain=autoNextPausedRemain;
+  autoNextPausedRemain=null;
+  scheduleAutoNext(remain);
+}
+function setAutoNext(enabled,delay){
+  autoNext.enabled=!!enabled;
+  if(delay===3||delay===5)autoNext.delay=delay;
+  saveAutoNext();
+  syncAutoNextUI();
+  if(autoNext.enabled){
+    if(game&&game.mode==="survival"&&game.locked&&
+       (!$("report-panel").hidden||!$("title-modal").hidden)){
+      /* 面板開著時改設定：先記成暫停狀態，關閉後依新秒數倒數 */
+      if(autoNextTimer){clearInterval(autoNextTimer);autoNextTimer=null;}
+      autoNextPausedRemain=autoNext.delay;
+    }else scheduleAutoNext(); /* 答完題後才打勾：立刻開始倒數 */
+  }
+  else cancelAutoNext();
+}
+function advanceQuestion(){
+  cancelAutoNext();
+  if(!game)return;
+  if(game.mode==="survival"&&game.lives<=0){finishGame();return;}
+  game.idx++;
+  nextQuestion();
+}
+
 /* 出題不重複：
    1) 同一場內題目不重複（以分類＋題目＋正解＋素材為鍵去重，
       圖標／音樂／奇觀／語音題同題幹不同素材視為不同題）；
@@ -1633,8 +1774,11 @@ function startGame(mode,opts){
     lifelines:{fifty:1,hint:1,skip:1},lifelinesUsed:[],
     eliminated:{},skipped:0
   };
+  cancelAutoNext();
   $("pill-mode").textContent=label;
   $("pill-lives").hidden=(mode!=="survival");
+  $("auto-next-game").hidden=(mode!=="survival");
+  syncAutoNextUI();
   /* 在點擊當下解鎖播放器；若第一題就是聽音題，nextQuestion 會同步播放 */
   var first=game.deck[0];
   if(!(first&&first.visual&&(first.visual.type==="audio"||first.visual.type==="taunt"||first.visual.type==="villager")))unlockThemeAudio();
@@ -1648,6 +1792,7 @@ function currentLimit(){
 }
 
 function nextQuestion(){
+  cancelAutoNext();
   if(game.idx>=game.deck.length){finishGame();return;}
   var q=game.deck[game.idx];
   seenQuestionKeys[questionKey(q)]=1;
@@ -1998,8 +2143,10 @@ function answer(choice){
   var nb=$("next-btn");
   nb.hidden=false;
   var isLast=(game.mode!=="survival"&&game.idx>=game.deck.length-1)||(game.mode==="survival"&&game.lives<=0);
-  nb.textContent=isLast?"查看結算":"下一題";
+  autoNextBaseLabel=isLast?"查看結算":"下一題";
+  nb.textContent=autoNextBaseLabel;
   nb.focus();
+  scheduleAutoNext(); /* 無盡生存且自動跳題開啟時，倒數自動進下一題／結算 */
 }
 
 /* 20 階稱號：依本場分數晉升（無盡生存排名依據）。
@@ -2680,6 +2827,7 @@ function saveResultCard(){
 }
 
 function finishGame(){
+  cancelAutoNext();
   stopTimer();
   stopTheme();
   var answered=Math.max(1,game.answered);
@@ -3127,6 +3275,7 @@ function openTitleModal(opener){
     titleModalPausedRemain=Math.max(0,(game.deadline-Date.now())/1000);
     stopTimer();
   }
+  pauseAutoNext(); /* 答完題看稱號時，自動跳題倒數也暫停 */
   var card=$("title-modal").querySelector(".title-modal-card");
   var cur=$("tiers-list").querySelector("li.current");
   if(card&&cur)card.scrollTop=Math.max(0,cur.offsetTop-card.clientHeight/2);
@@ -3140,6 +3289,7 @@ function closeTitleModal(){
     startTimer(titleModalPausedRemain);
   }
   titleModalPausedRemain=null;
+  resumeAutoNext();
   if(titleModalOpener&&titleModalOpener.focus)titleModalOpener.focus();
   titleModalOpener=null;
 }
@@ -3665,6 +3815,18 @@ document.querySelectorAll(".kw-chip").forEach(function(chip){
 document.querySelectorAll(".mode").forEach(function(btn){
   btn.addEventListener("click",function(){startGame(btn.getAttribute("data-mode"));});
 });
+/* 自動跳題設定：首頁與答題畫面兩組控制同步，變更即存 localStorage */
+["home","game"].forEach(function(where){
+  $("auto-check-"+where).addEventListener("change",function(){
+    setAutoNext(this.checked,autoNext.delay);
+  });
+  document.querySelectorAll('input[name="auto-secs-'+where+'"]').forEach(function(r){
+    r.addEventListener("change",function(){
+      if(this.checked)setAutoNext(autoNext.enabled,parseInt(this.value,10));
+    });
+  });
+});
+syncAutoNextUI();
 $("practice-start").addEventListener("click",function(){startGame("practice");});
 /* 求助圖標說明：桌機滑鼠移上去由 CSS tooltip 顯示；手機長按顯示說明且不觸發使用 */
 ["life-fifty","life-hint","life-skip"].forEach(function(id){
@@ -3712,12 +3874,9 @@ $("title-modal").addEventListener("click",function(e){
 $("life-fifty").addEventListener("click",useFifty);
 $("life-hint").addEventListener("click",useHint);
 $("life-skip").addEventListener("click",useSkip);
-$("next-btn").addEventListener("click",function(){
-  if(game.mode==="survival"&&game.lives<=0){finishGame();return;}
-  game.idx++;
-  nextQuestion();
-});
+$("next-btn").addEventListener("click",advanceQuestion);
 $("quit-btn").addEventListener("click",function(){
+  cancelAutoNext();
   if(game.answered===0&&game.skipped===0){stopTimer();stopTheme();show("home");return;}
   finishGame();
 });
@@ -3740,10 +3899,12 @@ $("save-score").addEventListener("click",function(){submitCurrentScore();});
 $("report-btn").addEventListener("click",function(){
   var panel=$("report-panel");
   panel.hidden=!panel.hidden;
-  if(!panel.hidden)$("report-comment").focus();
+  if(!panel.hidden){pauseAutoNext();$("report-comment").focus();}
+  else resumeAutoNext();
 });
 $("report-cancel").addEventListener("click",function(){
   $("report-panel").hidden=true;
+  resumeAutoNext();
 });
 $("report-submit").addEventListener("click",function(){submitReport();});
 $("save-card-btn").addEventListener("click",saveResultCard);
