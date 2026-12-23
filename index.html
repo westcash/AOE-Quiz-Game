@@ -521,7 +521,7 @@ footer a{color:var(--gold);font-weight:700}
           <button class="mode featured" data-mode="survival" type="button">
             <div class="glyph" aria-hidden="true">♜</div>
             <h3>無盡生存・線上排名</h3>
-            <p>答錯或超時扣一條命，3 條命用完結束；每題固定 14 秒（聽音、語音與村民語音題 20 秒），不會越答越短。答完預設 3 秒自動跳下一題，可在下方取消或改 5 秒。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
+            <p>答錯或超時扣一條命，3 條命用完結束；每題固定 14 秒（聽音、語音與村民語音題 20 秒），不會越答越短。答完預設 3 秒自動跳下一題，可在下方改直接跳題、5 秒或取消。結束後輸入名字登上線上排行榜，稱號依分數分 20 階晉升。</p>
             <span class="meta">無限題・3 條命・每題 14 秒・線上排行榜</span>
           </button>
           <button class="mode" data-mode="quick" type="button">
@@ -540,11 +540,12 @@ footer a{color:var(--gold);font-weight:700}
 
         <div class="auto-next" id="auto-next-home">
           <label class="auto-check"><input type="checkbox" id="auto-check-home">自動跳題（無盡生存）</label>
-          <span class="auto-secs" role="radiogroup" aria-label="自動跳題秒數">
+          <span class="auto-secs" role="radiogroup" aria-label="自動跳題方式">
+            <label><input type="radio" name="auto-secs-home" value="0">直接跳題</label>
             <label><input type="radio" name="auto-secs-home" value="3">3 秒</label>
             <label><input type="radio" name="auto-secs-home" value="5">5 秒</label>
           </span>
-          <span class="auto-note">預設開啟：答完題倒數自動進下一題（也可手動按「下一題」提前跳）；取消打勾就手動跳。設定會記住。</span>
+          <span class="auto-note">預設開啟、3 秒：答完題倒數自動進下一題（也可手動按「下一題」提前跳）；選「直接跳題」答完立刻進下一題、不等待；取消打勾就手動跳。設定會記住。</span>
         </div>
 
         <h2 style="margin-top:24px">分類練習</h2>
@@ -675,11 +676,12 @@ footer a{color:var(--gold);font-weight:700}
       </div>
       <div class="auto-next in-game" id="auto-next-game" hidden>
         <label class="auto-check"><input type="checkbox" id="auto-check-game">自動跳題</label>
-        <span class="auto-secs" role="radiogroup" aria-label="自動跳題秒數">
+        <span class="auto-secs" role="radiogroup" aria-label="自動跳題方式">
+          <label><input type="radio" name="auto-secs-game" value="0">直接跳題</label>
           <label><input type="radio" name="auto-secs-game" value="3">3 秒</label>
           <label><input type="radio" name="auto-secs-game" value="5">5 秒</label>
         </span>
-        <span class="auto-note">答完後倒數自動進下一題，也可手動按「下一題」提前跳。</span>
+        <span class="auto-note">答完後自動進下一題：「直接跳題」立刻跳、3／5 秒倒數跳，也可手動按「下一題」提前跳。</span>
       </div>
     </section>
   </div>
@@ -1592,15 +1594,16 @@ var searchResults=[]; /* 目前搜尋命中的題目 */
 var searchQuery="";
 var lastResult=null;
 
-/* 自動跳題（僅無盡生存）：預設打勾啟用、3 秒，答完後倒數自動進下一題，
-   也可手動按「下一題」提前跳；取消打勾維持手動。設定存 localStorage 記住。 */
+/* 自動跳題（僅無盡生存）：預設打勾啟用、3 秒，答完後倒數自動進下一題；
+   delay=0 為「直接跳題」，答完立刻進下一題、不等待；也可選 5 秒，
+   或手動按「下一題」提前跳；取消打勾維持手動。設定存 localStorage 記住。 */
 var AUTO_NEXT_KEY="aoe2-quiz-auto-next";
 var autoNext={enabled:true,delay:3};
 try{
   var savedAuto=JSON.parse(localStorage.getItem(AUTO_NEXT_KEY)||"null");
   if(savedAuto){
     autoNext.enabled=!!savedAuto.enabled;
-    autoNext.delay=(savedAuto.delay===5)?5:3;
+    autoNext.delay=(savedAuto.delay===0||savedAuto.delay===5)?savedAuto.delay:3;
   }
 }catch(e){}
 var autoNextTimer=null,autoNextDeadline=0,autoNextPausedRemain=null,autoNextBaseLabel="下一題";
@@ -1630,7 +1633,8 @@ function scheduleAutoNext(remainSec){
   cancelAutoNext();
   if(!autoNext.enabled||!game||game.mode!=="survival"||!game.locked)return;
   if($("next-btn").hidden||!$("report-panel").hidden||!$("title-modal").hidden)return;
-  var remain=(typeof remainSec==="number"&&remainSec>0)?remainSec:autoNext.delay;
+  var remain=(typeof remainSec==="number")?remainSec:autoNext.delay;
+  if(remain<=0){advanceQuestion();return;} /* 直接跳題：不等待，立刻下一題／結算 */
   autoNextDeadline=Date.now()+remain*1000;
   var tick=function(){
     var left=Math.max(0,(autoNextDeadline-Date.now())/1000);
@@ -1655,13 +1659,13 @@ function resumeAutoNext(){
 }
 function setAutoNext(enabled,delay){
   autoNext.enabled=!!enabled;
-  if(delay===3||delay===5)autoNext.delay=delay;
+  if(delay===0||delay===3||delay===5)autoNext.delay=delay;
   saveAutoNext();
   syncAutoNextUI();
   if(autoNext.enabled){
     if(game&&game.mode==="survival"&&game.locked&&
        (!$("report-panel").hidden||!$("title-modal").hidden)){
-      /* 面板開著時改設定：先記成暫停狀態，關閉後依新秒數倒數 */
+      /* 面板開著時改設定：先記成暫停狀態，關閉後依新設定跳題（直接跳題則立刻跳） */
       if(autoNextTimer){clearInterval(autoNextTimer);autoNextTimer=null;}
       autoNextPausedRemain=autoNext.delay;
     }else scheduleAutoNext(); /* 答完題後才打勾：立刻開始倒數 */
