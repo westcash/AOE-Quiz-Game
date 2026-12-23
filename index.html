@@ -148,7 +148,9 @@ tr.top3 .medal{background:#b0793f;color:#fff;border-color:#b0793f}
 .refresh-btn:disabled{opacity:.45;cursor:not-allowed}
 table.board td .ptitle{display:block;font-size:12px;color:var(--gold);font-weight:700;margin-top:1px}
 table.board tr.mine td{background:rgba(201,154,46,.16)}
-.pill.title-pill{border-color:var(--gold);color:var(--gold)}
+.pill.title-pill{border-color:var(--gold);color:var(--gold);cursor:pointer;
+  text-decoration:underline dotted;text-underline-offset:3px}
+.pill.title-pill:hover{background:rgba(201,154,46,.2)}
 @keyframes titlepop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
 .pill.pop{animation:titlepop .45s ease}
 @media (prefers-reduced-motion:reduce){.pill.pop{animation:none}}
@@ -157,8 +159,46 @@ table.board tr.mine td{background:rgba(201,154,46,.16)}
   table.board td,table.board th{padding:8px 4px;white-space:nowrap}
   table.board td:nth-child(2){white-space:normal;word-break:break-word}
 }
-.tiers{margin:14px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--muted);line-height:2}
+.tiers{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.tiers li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;
+  border-bottom:1px dashed var(--line);line-height:1.55}
+.tiers li:last-child{border-bottom:none}
 .tiers b{color:var(--ink)}
+.tiers .tier-need{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tiers li.current{background:rgba(201,154,46,.18);border:1px solid var(--gold);
+  border-radius:10px;color:var(--ink)}
+.tiers li.reached b{color:var(--gold)}
+.title-open-btn{
+  display:block;width:100%;text-align:left;margin-top:10px;
+  border:1.5px solid var(--gold);background:rgba(201,154,46,.12);color:var(--ink);
+  border-radius:12px;padding:12px 15px;min-height:50px;font-weight:900;font-size:15px;
+}
+.title-open-btn span{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:2px}
+.title-open-btn:hover{background:rgba(201,154,46,.24)}
+/* ---------- 稱號小視窗（點稱號跳出） ---------- */
+.title-modal{
+  position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  background:rgba(20,17,10,.62);
+}
+.title-modal-card{
+  position:relative;
+  width:min(480px,100%);max-height:min(86vh,760px);overflow-y:auto;
+  background:var(--panel);color:var(--ink);border:1.5px solid var(--gold);
+  border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:20px 20px 16px;
+}
+.title-modal-head{display:flex;align-items:flex-start;gap:12px}
+.title-modal-head h2{margin:0;font-family:"Noto Serif TC",serif;font-size:21px;flex:1}
+.title-modal-close{
+  flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+  border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+  font-size:19px;font-weight:900;line-height:1;
+}
+.title-modal-close:hover{border-color:var(--gold);color:var(--gold)}
+.title-modal-art{width:132px;margin:6px auto 0}
+.title-modal-art svg{width:100%;height:auto;display:block}
+.title-modal-current{text-align:center;font-size:17px;font-weight:900;margin:8px 0 2px}
+.title-modal-next{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 8px;line-height:1.65}
 
 /* ---------- bank overview ---------- */
 .bankrow{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;
@@ -225,6 +265,14 @@ details.guide b{color:var(--ink)}
 }
 /* ---------- 求助道具（難度標籤右邊小圖標，移上去／長按顯示說明） ---------- */
 .lifelines{display:inline-flex;gap:7px;align-items:center}
+.hint-badge{
+  flex:0 0 auto;display:inline-flex;align-items:center;
+  background:#c1271b;color:#fff;font-weight:900;font-style:italic;
+  font-size:14px;letter-spacing:.02em;line-height:1;
+  padding:7px 10px 7px 9px;border-radius:6px 14px 14px 6px;
+  transform:rotate(-5deg);box-shadow:0 3px 8px rgba(156,43,35,.45);
+  border:1.5px solid #fff3;user-select:none;-webkit-user-select:none;
+}
 .life-btn{
   position:relative;flex:0 0 auto;width:42px;height:42px;padding:0;
   display:inline-flex;align-items:center;justify-content:center;
@@ -262,10 +310,12 @@ details.guide b{color:var(--ink)}
 /* 靠近右邊界時說明框改向左展開（JS 加 .tip-flip），避免超出畫面 */
 .life-btn.tip-flip::after{left:auto;right:-4px}
 @media (max-width:620px){
-  .qmeta{gap:6px}
-  .lifelines{gap:5px}
-  .life-btn{width:37px;height:37px}
-  .life-btn svg{width:19px;height:19px}
+  .qmeta{gap:4px}
+  .qmeta .tag{font-size:11px;padding:2px 7px;white-space:nowrap}
+  .lifelines{gap:4px}
+  .hint-badge{font-size:10.5px;padding:4px 6px}
+  .life-btn{width:32px;height:32px;font-size:9.5px}
+  .life-btn svg{width:16px;height:16px}
 }
 @media (prefers-reduced-motion:reduce){.life-btn::after{transition:none;transform:none}}
 .lifeline-hint{
@@ -325,7 +375,10 @@ details.guide b{color:var(--ink)}
 .result-score{font-family:"Noto Serif TC",serif;font-size:clamp(44px,9vw,68px);
   font-weight:900;line-height:1.1;color:var(--gold);text-align:center}
 .result-score::after{content:" 分";font-size:.36em;color:var(--muted);font-weight:700}
-.result-title{font-size:23px;font-weight:900;margin-top:6px;text-align:center}
+.result-title{font-size:23px;font-weight:900;margin-top:6px;text-align:center;
+  display:block;width:100%;background:none;border:none;color:inherit;cursor:pointer;
+  padding:4px 8px;text-decoration:underline dotted var(--gold);text-underline-offset:5px}
+.result-title:hover{color:var(--gold)}
 .result-next{color:var(--muted);font-size:14px;margin-top:3px;text-align:center}
 #card-panel{margin-top:18px;text-align:center}
 #card-preview{width:min(340px,86vw);height:auto;border-radius:14px;
@@ -459,7 +512,7 @@ footer a{color:var(--gold);font-weight:700}
             <li><b>看圖標猜文明</b>：顯示的是《決定版》原版文明圖標；例如藍底金百合是法蘭克人、菊紋是日本人、綠底新月是土耳其人、蜀魏吳直接寫在圖標上。</li>
             <li><b>看圖猜英雄</b>：顯示的是各戰役主角的原版專屬插畫（戰役選單與過場的主角圖，已裁掉名字文字）；例如身旁有狼的是成吉思汗、舉起皇冠的是巴巴羅薩、獨眼的是揚·傑式卡。選項多來自同地區或同時代的英雄。</li>
             <li><b>看奇觀猜文明</b>：顯示的是《決定版》原版世界奇觀圖片，選項多來自同一地區；答完解說會告訴你奇觀原型。</li>
-            <li><b>聽語音猜編號</b>：播放中文嘲諷語音（1–42 號舊版台配、43–60 與 105 號決定版中文配音）猜編號，可重複播放，選項是鄰近編號；39–41 號是盟友／敵人／中立提示音效，沒有語音。語音題會多給 6 秒。</li>
+            <li><b>聽語音猜編號</b>：播放中文嘲諷語音（1–38 號舊版台配、105 號決定版中文配音）猜編號，可重複播放，選項數字彼此拉開差距、不會都是鄰近編號；39–40 號是盟友／敵人提示音效，沒有語音。語音題會多給 6 秒。</li>
             <li><b>聽村民語音猜文明</b>：最高難度題型。播放的是原版男村民點選／回應語音，每文明連播 3–4 句（句間短暫停頓，總長約 3–5 秒），可重複播放，語音題會多給 6 秒。只挑語言不重複的 19 個文明出題：哥德人與條頓人、匈人／契丹人與蒙古人、蜀／魏／吳／女真與中國人、義大利人與羅馬人等共用同一語言的文明只取一個代表，選項也來自不同語系，避免無解。答完解說會附每句台詞與意思。</li>
             <li><b>求助道具</b>：每場有三種求助，每種只能用一次，所有玩法都適用。「50:50」刪掉兩個錯誤答案；「給我提示」顯示一條不直接洩漏答案的提示（圖片與音樂題給地區／時代方向）；「跳過此題」不算答錯、不中斷連對、無盡生存也不扣命，直接進下一題。用過的道具該場不能再用，結算會顯示用過哪些。</li>
             <li><b>計分</b>：基礎分依難度 100／150／200，另加剩餘時間獎勵（最高 50）與連對獎勵（每連對 +10，最高 50）。</li>
@@ -475,10 +528,7 @@ footer a{color:var(--gold);font-weight:700}
         <div id="board-wrap"></div>
         <p class="rank-note">排行榜顯示前 10 名，稱號依分數分 20 階。玩家不用註冊，成績送出後所有人都能看到，重新整理或換裝置都不會消失；公開登榜適合朋友同樂，不適合正式競賽獎勵排名。</p>
         <h2 style="margin-top:20px;font-size:17px">稱號階梯（20 階）</h2>
-        <details class="guide">
-          <summary>查看 20 階稱號與分數門檻（每階距離遞增，越後面需要越多分）</summary>
-          <ul class="tiers" id="tiers-list"></ul>
-        </details>
+        <button class="title-open-btn" id="tiers-open" type="button" aria-haspopup="dialog">查看 20 階稱號與分數門檻<span>每階距離遞增，越後面需要越多分；答題時點上方稱號也能看</span></button>
       </aside>
     </div>
 
@@ -516,7 +566,7 @@ footer a{color:var(--gold);font-weight:700}
 
     <section class="card" aria-labelledby="bank-h">
       <h2 id="bank-h">題庫總覽</h2>
-      <p class="sub" id="bank-sub">題庫依遊戲繁中語言檔文明說明核對譯名與加成，涵蓋 56 個核心文明（至《維京傳奇》）：其中 50 個含原版文明圖標與原版主題音樂，56 個都有「看奇觀猜文明」原版奇觀圖；另含 61 題「聽語音猜編號」（中文嘲諷語音 1–60 與 105 號，1–42 號舊版台配、43 號起決定版中文配音）、19 題「聽村民語音猜文明」（最高難度，每文明連播 3–4 句原版村民點選／回應語音，約 3–5 秒，只挑語言不重複的文明）、《編年史：希臘之戰》《編年史：亞歷山大大帝》文明線索題，以及 40 題「看圖猜英雄」（原版戰役主角插畫）。</p>
+      <p class="sub" id="bank-sub">題庫依遊戲繁中語言檔文明說明核對譯名與加成，涵蓋 56 個核心文明（至《維京傳奇》）：其中 50 個含原版文明圖標與原版主題音樂，56 個都有「看奇觀猜文明」原版奇觀圖；另含 41 題「聽語音猜編號」（中文嘲諷語音 1–40 與 105 號，1–38 號舊版台配、39–40 號提示音、105 號決定版中文配音，選項數字拉開差距）、19 題「聽村民語音猜文明」（最高難度，每文明連播 3–4 句原版村民點選／回應語音，約 3–5 秒，只挑語言不重複的文明）、《編年史：希臘之戰》《編年史：亞歷山大大帝》文明線索題，以及 40 題「看圖猜英雄」（原版戰役主角插畫）。</p>
       <div id="bank-rows"></div>
       <p class="bank-source" id="bank-source" aria-live="polite"></p>
     </section>
@@ -537,7 +587,7 @@ footer a{color:var(--gold);font-weight:700}
         <span class="pill">進度 <span class="v" id="pill-progress">1 / 20</span></span>
         <span class="pill">分數 <span class="v" id="pill-score">0</span></span>
         <span class="pill" id="pill-streak">連對 <span class="v">0</span></span>
-        <span class="pill title-pill" id="pill-title">稱號 被狼追的村民</span>
+        <button class="pill title-pill" id="pill-title" type="button" aria-haspopup="dialog" title="點一下看稱號階梯">稱號 被狼追的村民</button>
         <span class="pill" id="pill-lives" hidden>生命 <span class="v">♥♥♥</span></span>
         <span class="pill">剩餘 <span class="v" id="pill-time">12.0</span> 秒</span>
       </div>
@@ -548,6 +598,7 @@ footer a{color:var(--gold);font-weight:700}
         <span class="tag" id="q-cat">分類</span>
         <span class="tag diff" id="q-diff">難度</span>
         <div class="lifelines" role="group" aria-label="求助道具，每場每種各一次">
+          <span class="hint-badge" aria-hidden="true">Hint!</span>
           <button class="life-btn" id="life-fifty" type="button" data-tip="50:50：刪掉兩個錯誤答案，四選一變二選一。每場只能用一次。" aria-label="50:50 刪掉兩個錯誤答案，剩 1 次"><span aria-hidden="true">50:50</span><span class="life-count" aria-hidden="true">1</span></button>
           <button class="life-btn" id="life-hint" type="button" data-tip="給我提示：顯示一條線索，不直接洩漏答案。每場只能用一次。" aria-label="給我提示，剩 1 次"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span class="life-count" aria-hidden="true">1</span></button>
           <button class="life-btn" id="life-skip" type="button" data-tip="跳過此題：不算答錯、不中斷連對、不扣命，直接下一題。每場只能用一次。" aria-label="跳過此題，剩 1 次"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13l8-6.5z"/><path d="M12.5 5.5v13l8-6.5z" opacity=".55"/></svg><span class="life-count" aria-hidden="true">1</span></button>
@@ -582,7 +633,7 @@ footer a{color:var(--gold);font-weight:700}
       <h2 id="result-h">比賽結算</h2>
       <p class="sub" id="result-mode">無盡生存</p>
       <div class="rank-art" id="rank-art" aria-hidden="false"></div>
-      <div class="result-title" id="result-title">稱號：被狼追的村民</div>
+      <button class="result-title" id="result-title" type="button" aria-haspopup="dialog" title="點一下看稱號階梯">稱號：被狼追的村民</button>
       <div class="result-score" id="result-score">0</div>
       <div class="result-next" id="result-next"></div>
       <div class="result-grid">
@@ -620,6 +671,20 @@ footer a{color:var(--gold);font-weight:700}
   </div>
 
 </div>
+
+<!-- ================= 稱號小視窗 ================= -->
+<div class="title-modal" id="title-modal" hidden>
+  <div class="title-modal-card" role="dialog" aria-modal="true" aria-labelledby="title-modal-h">
+    <div class="title-modal-head">
+      <h2 id="title-modal-h">稱號階梯（20 階）</h2>
+      <button class="title-modal-close" id="title-modal-close" type="button" aria-label="關閉稱號視窗">✕</button>
+    </div>
+    <div class="title-modal-art" id="title-modal-art" aria-hidden="true"></div>
+    <p class="title-modal-current" id="title-modal-current"></p>
+    <p class="title-modal-next" id="title-modal-next"></p>
+    <ul class="tiers" id="tiers-list"></ul>
+  </div>
+</div>
 <script>
 "use strict";
 /* ============================================================
@@ -634,48 +699,48 @@ var CIVS = [
 ["不列顛人","Britons","西歐","步弓兵","長弓兵","","義勇騎兵","戰狼號","射箭場工作速度 +10%","牧羊人工作速度 +25%，城堡時代起城鎮中心木材費用 -50%，步弓兵射程在城堡／帝王時代 +1／+2","帝王世紀","長腿愛德華","奇切斯特大教堂","➶","#a4262c","#f2ead2","split"],
 ["拜占庭人","Byzantines","地中海","防禦","拜占庭聖騎兵","","希臘之火","後勤","僧侶治療速度 +100%","建築耐用度隨時代提升，駱駝騎兵、矛兵與長槍兵系花費 -25%，演進帝王時代花費 -33%","帝王世紀","巴西爾二世","聖索菲亞大教堂","✚","#5b2a86","#c99a2e","cross"],
 ["塞爾特人","Celts","西歐","步兵與攻城","菘藍武士","","據點要塞","塞爾特狂熱","攻城器製造所工作速度 +20%","伐木工工作速度 +15%，步兵移動速度隨時代提升，攻城武器攻擊速度 +25%，視線內的牲畜不會被盜","帝王世紀","威廉·華勒斯","卡舍爾岩","☘","#1e6b3a","#f2ead2","diag"],
-["中國人","Chinese","東亞","弓兵及火藥","連弩兵","龍舟","長城","火箭技術","農場食物 +10%","開始時村民 +3 但木材 -50、食物 -200，科技費用隨時代降低，城鎮中心視野 +7 並提供人口 +15","帝王世紀","謝安","天壇祈年殿","☯","#b03a2e","#e8c766","circle"],
+["中國人","Chinese","東亞","弓兵及火藥","連弩兵","龍舟","長城","火箭技術","農田食物 +10%","開始時村民 +3 但木材 -50、食物 -200，科技費用隨時代降低，城鎮中心視野 +7 並提供人口 +15","帝王世紀","謝安","天壇祈年殿","☯","#b03a2e","#e8c766","circle"],
 ["法蘭克人","Franks","西歐","騎兵","擲斧兵","","法蘭克敕令兵團","騎士精神","騎士系視野 +2","漿果採集者工作速度 +15%，磨坊科技免費，封建時代起騎乘單位生命值 +20%，城堡花費隨時代降低","帝王世紀","聖女貞德","沙特爾大教堂","⚜","#2456a6","#e8c766","split"],
 ["哥德人","Goths","中歐","步兵","哥德衛隊","","無政府狀態","井噴","軍營工作速度 +20%","可立即研究織布技術，步兵費用隨時代降低且對建築攻擊隨時代提升，帝王時代人口空間 +10","帝王世紀","亞拉里克","狄奧多里克陵墓","♞","#3a3a3a","#b03a2e","diag"],
-["日本人","Japanese","東亞","步兵","日本武士","","射箭孔","彈射器","戰船系視野 +4","磨坊、伐木營地與採礦營地成本 -50%，封建時代起步兵攻擊速度 +33%，漁船工作速度隨時代提升且生命值 +100%","帝王世紀","織田信長","東大寺大佛殿","☀","#f2ead2","#b03a2e","circle"],
-["蒙古人","Mongols","中亞","馬騎弓兵","蒙古突騎","","游牧","操練","偵察騎兵系單位視野 +2","獵人工作速度 +40%，騎馬弓兵攻擊速度 +25%，偵察騎兵系與草原長矛騎兵生命值在城堡／帝王時代 +20／30%","帝王世紀","成吉思汗","成吉思汗大帳","♞","#7a4a21","#e8c766","band"],
+["日本人","Japanese","東亞","步兵","日本武士","","射箭孔","彈射器","戰船系視野 +4","磨坊、伐木場與採礦營地成本 -50%，封建時代起步兵攻擊速度 +33%，漁船工作速度隨時代提升且生命值 +100%","帝王世紀","織田信長","東大寺大佛殿","☀","#f2ead2","#b03a2e","circle"],
+["蒙古人","Mongols","東亞","馬騎弓兵","蒙古突騎","","游牧","操練","偵察騎兵系單位視野 +2","獵人工作速度 +40%，馬騎弓兵攻擊速度 +25%，偵察騎兵系與草原長矛騎兵生命值在城堡／帝王時代 +20／30%","帝王世紀","成吉思汗","成吉思汗大帳","♞","#7a4a21","#e8c766","band"],
 ["波斯人","Persians","中東","騎兵","戰象","薩瓦爾","波斯弓兵","波斯式堡壘","騎士系單位對遠程士兵攻擊 +2","開始時木材與食物各 +50，城鎮中心和碼頭生命值 +100% 且工作速度隨時代提升，城堡時代可使用安息人戰術","帝王世紀","亦思馬因","泰西封拱門","☀","#1e7a6b","#e8c766","circle"],
 ["薩拉森人","Saracens","中東","駱駝與海軍","阿拉伯奴隸兵","","穆斯林醫院","配重","步弓兵和矛兵單位對建築物攻擊 +2","市集交易費用僅 5%，駱駝單位生命值 +25%，戰船系單位攻擊速度 +25%，運輸船生命值 +100%","帝王世紀","薩拉丁","薩邁拉大清真寺","☾","#1e6b3a","#f2ead2","split"],
 ["條頓人","Teutons","中歐","步兵與防禦","條頓騎士","","鋼鐵甲","砲門垛口","單位更能抵抗招降","農田費用 -40%，城鎮中心與塔駐守量提升，步兵和騎乘單位近戰護甲隨時代提升，僧侶治療射程 +100%","帝王世紀","腓特烈·巴巴羅薩","瑪麗亞拉赫修道院","✚","#222222","#f2ead2","cross"],
 ["土耳其人","Turks","中東","火藥","土耳其火槍兵","","采邑騎兵","砲兵","火藥單位訓練速度 +25%","金礦工工作速度 +25%，偵察騎兵系遠距護甲 +1 且升級免費，化學免費，火藥單位生命值 +25%","帝王世紀","蘇萊曼大帝","塞利米耶清真寺","☾","#a4262c","#f2ead2","band"],
-["維京人","Vikings","北歐","步兵與海軍","狂戰士","維京長船","酋長","維京神射手","碼頭花費 -15%","獨輪推車與手推車免費，封建時代起步兵生命值 +20%，戰艦花費隨時代降低","帝王世紀","拉格納·洛德布羅克","博爾貢木板教堂","⚓","#2456a6","#d8dee6","wave"],
+["維京人","Vikings","北歐","步兵與海軍","狂戰士","","酋長","維京神射手","碼頭花費 -15%","獨輪推車與手推車免費，封建時代起步兵生命值 +20%，戰艦花費隨時代降低","帝王世紀","拉格納·洛德布羅克","博爾貢木板教堂","⚓","#2456a6","#d8dee6","wave"],
 ["阿茲特克人","Aztecs","中美洲","步兵與僧侶","豹勇士","","擲矛器","榮冠戰爭","聖物產生黃金 +33%","開始時黃金 +50，村民攜帶量 +3，軍事單位訓練速度 +15%，每研究一項修道院科技僧侶生命值 +5","征服者","蒙提祖馬","大神廟","☀","#1e7a6b","#e8c766","circle"],
-["匈人","Huns","中亞","騎兵","答剌罕騎兵","","掠奪者","無神論","馬廄工作速度 +20%","不需要居住房舍但開始時木材 -100，馬弓騎兵成本在城堡／帝王時代 -10／20%，巨型投石機命中率更高","征服者","阿提拉","君士坦丁凱旋門","♞","#8a3324","#2b2b2b","diag"],
-["朝鮮人","Koreans","東亞","防禦與海軍","馬戰車","龜甲船","邑城","神機箭","村民視野 +3","石礦工工作速度 +20%，遠程士兵與步兵木材成本 -50%，弓兵護甲與箭塔免費升級（火炮塔需要化學），戰船木材成本 -20%","征服者","李舜臣","皇龍寺","☯","#2456a6","#b03a2e","split"],
+["匈人","Huns","中歐","騎兵","答剌罕騎兵","","掠奪者","無神論","馬廄工作速度 +20%","不需要居住房舍但開始時木材 -100，馬騎弓兵成本在城堡／帝王時代 -10／20%，巨型投石機命中率更高","征服者","阿提拉","君士坦丁凱旋門","♞","#8a3324","#2b2b2b","diag"],
+["朝鮮人","Koreans","東亞","防禦與海軍","馬戰車","龜甲船","邑城","神機箭","村民視野 +3","石礦工工作速度 +20%，遠程士兵與步兵木材成本 -50%，弓兵護甲與箭塔免費升級（火砲塔需要化學），戰艦木材成本 -20%","征服者","李舜臣","皇龍寺","☯","#2456a6","#b03a2e","split"],
 ["馬雅人","Maya","中美洲","弓兵","羽毛箭射手","","胡爾切擲矛兵","霍爾坎戰士","城牆成本 -50%","開始時村民 +1 但食物 -50，資源持續時間 +15%，步弓兵成本隨時代降低","征服者","帕卡爾大帝","大美洲豹神廟","△","#2e7d5b","#e8c766","band"],
 ["西班牙人","Spanish","地中海","火藥與僧侶","西班牙征服者","傳教士","異端審判","霸權","貿易單位產生黃金速度 +25%","建築工工作速度 +30%，每項科技研究獲得 +20 黃金，兵工廠升級不需要黃金，火藥單位攻擊速度 +18%","征服者","席德","黃金塔","✚","#b03a2e","#e8c766","cross"],
-["印加人","Inca","南美洲","步兵","槍隊長","","安地斯彈弓","織物護盾","開場獲得一隻免費的羊駝","居住房舍與市鎮中心人口空間 +5，建築石材成本 -15%，軍事單位食物成本隨時代降低，以聚落收取資源","失落帝國","帕查庫特克","馬丘比丘的印地瓦塔納金字塔","☀","#c46a1b","#f2ead2","band"],
+["印加人","Inca","南美洲","步兵","槍隊長","","安地斯彈弓","織物護盾","開場獲得一隻免費的羊駝","居住房舍與聚落人口空間 +5，建築石材成本 -15%，軍事單位食物成本隨時代降低，以聚落收取資源","失落帝國","帕查庫特克","馬丘比丘的印地瓦塔納金字塔","☀","#c46a1b","#f2ead2","band"],
 ["義大利人","Italians","地中海","弓箭手與海軍","熱那亞弩手","傭兵","絲綢之路","火器學","帝王時代軍營可生產傭兵","演進時代費用 -15%，步弓兵和傭兵護甲 +1／+1，碼頭和大學科技費用 -25%，火藥單位費用 -20%","失落帝國","法蘭切斯科·斯福爾札","熱那亞大教堂","⚜","#1e6b8a","#e8c766","split"],
-["馬扎爾人","Magyars","東歐","騎兵","馬扎爾驃騎","","科維尼安軍隊","反曲弓","騎馬弓兵訓練速度 +25%","村民一擊即可擊敗狼，偵察騎兵系單位費用 -15%，近戰攻擊升級免費","失落帝國","匈雅提·亞諾什","匈雅提城堡","♞","#a4262c","#1e6b3a","band"],
+["馬扎爾人","Magyars","東歐","騎兵","馬扎爾驃騎","","科維尼安軍隊","反曲弓","馬騎弓兵訓練速度 +25%","村民一擊即可擊敗狼，偵察騎兵系單位費用 -15%，近戰攻擊升級免費","失落帝國","匈雅提·亞諾什","匈雅提城堡","♞","#a4262c","#1e6b3a","band"],
 ["斯拉夫人","Slavs","東歐","步兵與攻城","貴族鐵騎","","羅斯堡壘","王家侍從","軍事建築（城堡除外）提供人口空間 +5","農夫工作速度 +15%，縱火與軟甲免費，攻城器製造所單位費用 -15%，僧侶移動速度 +20%","失落帝國","佛拉德·德古拉","基日島顯聖容教堂","♜","#6b1f2a","#d8dee6","diag"],
-["柏柏人","Berbers","非洲","騎兵與海軍","駱駝弓騎兵","標槍騎兵","聚居堡壘","馬格里布駱駝","城堡時代開始可在射箭場生產標槍騎兵","村民移動速度提升，馬廄單位費用在城堡／帝王時代 -15／20%，船艦移動速度 +10%","非洲王國","塔里克·伊本·齊亞德","哈桑塔","☾","#c46a1b","#2456a6","wave"],
+["柏柏人","Berbers","中東","騎兵與海軍","駱駝弓騎兵","標槍騎兵","聚居堡壘","馬格里布駱駝","城堡時代開始可在射箭場生產標槍騎兵","村民移動速度提升，馬廄單位費用在城堡／帝王時代 -15／20%，船艦移動速度 +10%","非洲王國","塔里克·伊本·齊亞德","哈桑塔","☾","#c46a1b","#2456a6","wave"],
 ["衣索比亞人","Ethiopians","非洲","弓兵","彎刀勇士","","皇族血脈","扭力彈射器","哨站視野 +3 且不需要石料","演進時代時獲得 +100 黃金和 +100 食物，步弓兵攻擊速度 +18%，重裝長槍兵升級免費","非洲王國","游娣特","比耶特阿曼努埃爾教堂","✚","#1e6b3a","#e8c766","cross"],
 ["馬利人","Malians","非洲","步兵","飛刀女獵手","","部落領袖","驃悍精神","大學工作速度 +80%","建築木材費用 -15%，村民存放黃金 +10%，軍營單位遠程護甲隨時代提升","非洲王國","松迪亞塔","傑內大清真寺","☀","#a87b1e","#7a2a1e","band"],
 ["葡萄牙人","Portuguese","地中海","海軍與火藥","風琴砲","卡拉維爾帆船","環球航行","火繩槍","科技研發速度 +25%","漿果採集者也能產生木材，所有單位黃金成本 -20%，船隻生命值隨時代提升，可建造港灣大商站","非洲王國","法蘭西斯科·德·亞美達","貝倫塔","⚓","#1e6b3a","#a4262c","wave"],
 ["緬甸人","Burmese","東南亞","步兵和騎兵","飛鏢騎兵","","曼尼普爾騎兵","象轎","遊戲開始時可在地圖上看見聖物","伐木場科技免費，步兵攻擊隨時代提升，矛象伕護甲 +1／+1，修道院科技花費 -50%","王者崛起","莽應龍","瑞喜宮塔","♝","#b03a2e","#e8c766","circle"],
 ["高棉人","Khmer","東南亞","攻城武器和大象","弩砲象","","象牙劍","雙弩箭","弩砲射程 +1","不需要前置建築即可演進時代或解鎖建築，農夫不需磨坊即可存放食物，村民可駐守居住房舍，矛象伕移動速度 +10%","王者崛起","蘇利耶跋摩一世","吳哥窟","△","#5b2a86","#e8c766","band"],
 ["馬來人","Malay","東南亞","海軍","爪刀勇士","","海上霸主","強制徵兵","碼頭視線 +6","演進時代速度 +66%，步兵護甲免費升級，矛象伕花費在城堡／帝王時代 -25／35%，漁網花費 -33% 並提供食物 +200%","王者崛起","加查·馬達","卡拉桑神廟","⚓","#1e7a6b","#e8c766","wave"],
-["越南人","Vietnamese","東南亞","弓兵","藤甲弓兵","帝王戰矛兵","恰特拉傘","紙幣","帝王時代可升級為帝王戰矛兵","遊戲開始時揭露敵方城鎮中心，經濟升級免耗木材且研究速度 +100%，徒步弓兵與矛兵生命值 +20%，徵兵技術免費","王者崛起","黎利","筆塔寺","☀","#a4262c","#e8c766","split"],
+["越南人","Vietnamese","東亞","弓兵","藤甲弓兵","帝王戰矛兵","恰特拉傘","紙幣","帝王時代可升級為帝王戰矛兵","遊戲開始時揭露敵方城鎮中心，經濟升級免耗木材且研究速度 +100%，徒步弓兵與矛兵生命值 +20%，徵兵技術免費","王者崛起","黎利","筆塔寺","☀","#a4262c","#e8c766","split"],
 ["保加利亞人","Bulgarians","東歐","步兵和騎兵","保加利亞騎兵","","馬鐙","協議","兵工廠工作速度 +80%","民兵系單位升級免費，兵工廠和攻城器製造所科技食物費用 -50%，城鎮中心石料費用 -50%，城堡時代可建造營壘","最後的可汗","伊瓦依洛","普雷斯拉夫圓形教堂","♞","#1e6b3a","#f2ead2","band"],
 ["庫曼人","Cumans","中亞","騎兵","欽察","","大草原畜牧","庫曼傭兵","木柵圍牆生命值 +33%","封建時代可建造額外城鎮中心，騎馬單位移動速度隨時代提升，射箭場和馬廄木材花費 -75","最後的可汗","可泰安汗","薩克爾要塞","♞","#c9a227","#5b3a1e","diag"],
 ["立陶宛人","Lithuanians","東歐","騎兵和僧侶","烈堤司","波蘭翼騎兵","山城堡","塔盾","修道院工作速度 +20%","每座城鎮中心提供 +100 食物，長槍兵系與矛兵移動速度 +10%，每駐守一件聖物騎士和烈堤司攻擊 +1（最高 +4）","最後的可汗","阿基爾達斯和科斯圖提斯","特拉凱島城堡","♜","#a4262c","#f2ead2","cross"],
 ["韃靼人","Tatars","中亞","馬騎弓兵","怯薛","火焰駱駝","絲護甲","帖木兒攻城術","馬騎弓兵視野 +2","牲畜可持續收集食物 +50%，居高臨下作戰傷害 +25%，城堡時代起新建城鎮中心產生 2 隻綿羊，拇指環與安息人戰術免費","最後的可汗","帖木兒","烏魯伯格天文台","☾","#1e7a6b","#2b2b2b","band"],
 ["勃根地人","Burgundians","西歐","騎兵","馬上輕裝兵","佛萊明民兵","勃根地葡萄園","佛萊明革命","聖物除了產生黃金還會產生食物","經濟升級可提早一個時代研發且食物成本 -40%，馬廄科技成本 -50%，城堡時代可升級重裝騎士，火藥單位攻擊力 +25%","西方霸主","好人菲利普","布魯塞爾市政廳","⚜","#3a2a5b","#e8c766","split"],
 ["西西里人","Sicilians","地中海","步兵和騎兵","薩金特衛兵","","第一次十字軍東征","鎖子甲","運輸船視野 +5、花費 -50%","開始遊戲時 +100 石料，農場升級提供額外食物，士兵遭受額外傷害 -40%，防禦工事與城鎮中心建造更快","西方霸主","歐特維爾家族","蒙雷阿萊大教堂","♜","#e8c766","#a4262c","diag"],
-["波希米亞人","Bohemians","中歐","火藥和僧侶","胡斯派戰車","榴彈砲","大車陣戰術","胡斯派改革","市集工作速度 +80%","採礦營地科技免費，兵工廠和大學木材花費 -100，矛兵系單位加成傷害 +25%，城堡時代就能擁有化學並訓練火槍兵","公爵的崛起","揚·傑式卡","布拉格火藥塔","✚","#a4262c","#2b2b2b","cross"],
-["波蘭人","Poles","東歐","騎兵","奧布奇戰錘兵","波蘭翼騎兵","貴族特權","列克提克遺產","偵查騎兵對遠程士兵攻擊 +1","大莊園取代磨坊，村民在封建／城堡／帝王時代能恢復生命值，石礦工也產生黃金","公爵的崛起","雅德維嘉","瓦維爾大教堂","♞","#f2ead2","#a4262c","band"],
+["波希米亞人","Bohemians","東歐","火藥和僧侶","胡斯派戰車","榴彈砲","大車陣戰術","胡斯派改革","市集工作速度 +80%","採礦營地科技免費，兵工廠和大學木材花費 -100，長槍兵系單位加成傷害 +25%，城堡時代就能擁有化學並訓練火槍兵","公爵的崛起","揚·傑式卡","布拉格火藥塔","✚","#a4262c","#2b2b2b","cross"],
+["波蘭人","Poles","東歐","騎兵","奧布奇戰錘兵","波蘭翼騎兵","貴族特權","列克提克遺產","偵察騎兵對遠程士兵攻擊 +1","大莊園取代磨坊，村民在封建／城堡／帝王時代能恢復生命值，石礦工也產生黃金","公爵的崛起","雅德維嘉","瓦維爾大教堂","♞","#f2ead2","#a4262c","band"],
 ["孟加拉人","Bengalis","南亞","大象與海軍","戰車","","派制度","大乘佛教","貿易單位除了生產黃金還可生產 +10% 食物","演進時代時城鎮中心產生 2 位村民，騎兵對抗矛兵攻擊 +2，大象單位額外傷害 -25%，船艦每分鐘恢復生命值","印度王朝","提婆波羅","索瑪普利大寺","☸","#1e6b3a","#e8c766","circle"],
 ["達羅毗荼人","Dravidians","南亞","步兵和海軍","鞭劍兵","樓船","醫療隊","烏茲鋼","碼頭提供人口空間 +5","漁民和漁船攜帶量 +15，演進時代時獲得 +200 木材，矛兵和象弓箭手攻擊速度 +25%，軍營科技費用 -50%","印度王朝","拉真陀羅","布里哈迪希瓦拉神廟","☀","#c46a1b","#7a2a1e","band"],
 ["瞿折羅人","Gurjaras","南亞","騎兵與駱駝","環刃投擲手","施里瓦姆沙騎兵","剎帝利","邊境守衛","駱駝與大象單位訓練速度 +25%","開局擁有 2 叢漿果灌木叢，可將牲畜駐紮於磨坊產生食物，騎乘單位額外傷害隨時代提升","印度王朝","布里陀毗羅闍","索姆納特神廟","☀","#e07b2a","#5b2a86","diag"],
 ["印度斯坦人","Hindustanis","南亞","駱駝與火藥","古拉姆","帝王駱駝騎兵","大幹道","印度火銃","偵察騎兵系和駱駝單位對建築攻擊 +2","村民費用隨時代降低，駱駝騎兵攻擊速度 +20%，火藥部隊護甲 +1／+1，可在帝王時代建造商隊旅館","印度王朝","巴布爾","胡馬雍陵","☾","#1e6b3a","#e8c766","split"],
 ["羅馬人","Romans","地中海","步兵和騎兵","百夫長","軍團兵","重型弩","野戰軍","縮短弩砲的最小射程","村民收集、建造和修復速度 +5%，步兵護甲升級效果加倍，弩砲金幣花費 -50%，戰船系與德羅蒙戰艦護甲 +1／+1","羅馬回歸","貝利撒留","羅馬競技場","♜","#7a1f1f","#e8c766","band"],
-["亞美尼亞人","Armenians","高加索","步兵和海軍","複合弓箭手","戰鬥祭司","奇里乞亞艦隊","費雷特斯","步兵視野 +2","騾車成本 -25% 且科技效果 +40%，可提前一個時代使用長槍兵和民兵系升級，首座強化教堂獲得免費聖物","山脈王室","索羅斯","埃奇米阿津大教堂","✚","#c46a1b","#2456a6","cross"],
-["喬治亞人","Georgians","高加索","防禦和騎兵","莫納斯帕騎兵","","斯萬塔","阿茲諾騎兵","建築修復成本 -25%","從一輛騾車開始，居高臨下作戰傷害 -15%，騎馬單位每分鐘恢復生命值，強化教堂讓附近村民工作效率 +10%","山脈王室","塔瑪爾女王","斯韋季茨霍韋利大教堂","✚","#7a1f1f","#f2ead2","cross"],
+["亞美尼亞人","Armenians","地中海","步兵和海軍","複合弓箭手","戰鬥祭司","奇里乞亞艦隊","費雷特斯","步兵視野 +2","騾車成本 -25% 且科技效果 +40%，可提前一個時代使用長槍兵和民兵系升級（裝甲步兵除外），首座強化教堂獲得免費聖物","山脈王室","索羅斯","埃奇米阿津大教堂","✚","#c46a1b","#2456a6","cross"],
+["喬治亞人","Georgians","地中海","防禦和騎兵","莫納斯帕騎兵","","斯萬塔","阿茲諾騎兵","建築修復成本 -25%","從一輛騾車開始，居高臨下時受到的傷害 -15%，騎馬單位每分鐘恢復生命值，強化教堂讓附近村民工作效率 +10%","山脈王室","塔瑪爾女王","斯韋季茨霍韋利大教堂","✚","#7a1f1f","#f2ead2","cross"],
 ["蜀國","Shu","東亞","弓兵與攻城","白羽衛","戰車","盤蛇陣","弩箭匣","步弓兵視野 +2","伐木工也能生產食物，射箭場和兵工廠的射箭單位科技成本 -25%，攻城武器與攻城戰艦移動速度隨時代提升","三國","劉備","武侯祠","☯","#1e6b3a","#e8c766","split"],
 ["魏國","Wei","東亞","騎兵","虎賁騎","鮮卑劫掠者","屯田制","明光甲","騎兵對抗攻城武器攻擊 +2","每研發一項經濟升級獲得一名免費村民，黑光騎與鮮卑劫掠者生命值在城堡／帝王時代 +20／30%，牽引投石機和樓船花費 -25%","三國","曹操","嵩嶽寺塔","♞","#2456a6","#2b2b2b","band"],
 ["吳國","Wu","東亞","步兵與海軍","火弓兵","劍士","赤壁戰術","虎踞砲","居住房舍建造速度 +100%","軍事生產建築與碼頭建造完成時提供 +55 食物，步兵每分鐘恢復生命值，帝王時代劍士與黑光騎攻擊力 +2","三國","孫堅","靜安寺","⚓","#a4262c","#e8c766","wave"],
@@ -706,7 +771,7 @@ var GENERAL = [
 ["綜合知識","「雙面斧」是提升哪種資源採集的科技？","木材",["食物","黃金","石材"],"雙面斧在伐木場研發，提升伐木速度。",1],
 ["綜合知識","「獸耕技術」的效果是？","新農田提供 +75 食物",["農夫耕作速度提升","農田建造速度提升","農夫攜帶量 +1"],"獸耕技術在磨坊研發，新農田提供 +75 食物（現有農田較少），不提升耕作速度；後續重型耕犁 +125 食物、農夫攜帶量 +1，輪耕制度 +175 食物。",1],
 ["綜合知識","「彈道學」科技讓遠程單位有什麼改變？","更能命中移動中的目標",["射程 +2","攻擊 +2","訓練更快"],"彈道學讓箭矢預判目標移動位置，命中率大幅提升。",2],
-["綜合知識","「化學」科技的效果是？","弓兵等遠程單位攻擊 +1，並解鎖火藥單位",["攻城武器射程 +1，並解鎖巨型投石機","騎兵攻擊 +1，並解鎖重裝騎士","僧侶可以招降建築與攻城武器"],"化學在大學研發，弓兵、矛兵、騎乘弓兵、遠程戰艦和遠程防禦工事 +1 攻擊，且為火藥單位（火槍兵、火砲戰船、火炮、火炮塔）所需科技。",2],
+["綜合知識","「化學」科技的效果是？","弓兵等遠程單位攻擊 +1，並解鎖火藥單位",["攻城武器射程 +1，並解鎖巨型投石機","騎兵攻擊 +1，並解鎖重裝騎士","僧侶可以招降建築與攻城武器"],"化學在大學研發，弓兵、矛兵、騎乘弓兵、遠程戰艦和遠程防禦工事 +1 攻擊，且為火藥單位（火槍兵、火砲戰船、火炮、火砲塔）所需科技。",2],
 ["綜合知識","「攻城工程師」科技的效果是？","遠端攻城武器與攻城戰艦射程 +1、對建築攻擊提升",["城牆生命提升","村民建造更快","箭塔攻擊提升"],"攻城工程師在大學研發：遠端攻城武器和攻城戰艦 +1 射程；所有攻城武器和攻城戰艦對建築 +20% 攻擊；爆破單位對建築 +40%。",2],
 ["綜合知識","「建築學」科技的效果是？","建築生命值與護甲提升",["建築造價降低","建築建造更快","建築視野提升"],"建築學在大學研發，建築 +10% 生命值、+1 近戰／+1 遠程護甲、+3 建築護甲。",2],
 ["綜合知識","聖物被放入修道院後會產生什麼資源？","黃金",["食物","木材","石材"],"聖物在修道院中會持續產生黃金，是後期重要收入。",1],
@@ -824,6 +889,21 @@ var NEW_CIVS = [
 ["瓦蘭吉人","維京傳奇","北歐與東歐"]
 ];
 
+/* 新文明地區選項重疊表：同組地區不可同時出現在同一題，
+   避免「古代希臘／古代希臘世界／巴爾幹半島」「北歐／北歐與不列顛」
+   這類子集或同義選項造成雙正解 */
+var REGION_OVERLAP={
+  "古代希臘":["古代希臘世界","巴爾幹半島"],
+  "古代希臘世界":["古代希臘","巴爾幹半島"],
+  "巴爾幹半島":["古代希臘","古代希臘世界"],
+  "北歐":["北歐與不列顛","北歐與東歐"],
+  "北歐與不列顛":["北歐","北歐與東歐"],
+  "北歐與東歐":["北歐","北歐與不列顛"]
+};
+function regionsOverlap(a,b){
+  return a===b||(REGION_OVERLAP[a]&&REGION_OVERLAP[a].indexOf(b)>=0);
+}
+
 /* ============================================================
    題庫生成
    ============================================================ */
@@ -838,11 +918,16 @@ function makeQ(cat,q,correct,distractors,explain,diff,visual,hint){
           explain:explain,diff:diff||2,visual:visual||null,hint:hint||""};
 }
 function civNames(list){return list.map(function(c){return c[F.zh];});}
-function attrVals(list,idx,exclude){
-  var seen={},out=[];
+function attrVals(list,idx,exclude,excludeVals){
+  /* 「和／與／及」同義寫法視為同一選項，避免定位題出現雙正解；
+     excludeVals 用來排除團隊共享單位、同名區域單位等干擾選項 */
+  var norm=function(x){return x.replace(/[和與及]/g,"&");};
+  var seen={},out=[],exNorm=exclude?norm(exclude):"";
   shuffle(list).forEach(function(c){
     var v=c[idx];
-    if(v && v!==exclude && !seen[v]){seen[v]=1;out.push(v);}
+    if(v && norm(v)!==exNorm && !(excludeVals&&excludeVals.indexOf(v)>=0) && !seen[norm(v)]){
+      seen[norm(v)]=1;out.push(v);
+    }
   });
   return out.slice(0,3);
 }
@@ -853,15 +938,16 @@ var UU_NOTES={
 "帝王戰矛兵":"這是越南人的團隊特色單位（Imperial Skirmisher），與越南結盟的隊友也能升級訓練；馬利人的特色單位是飛刀女獵手（Gbeto），不是帝王戰矛兵。",
 "傭兵":"這是義大利人的團隊特色單位，與義大利結盟的隊友也能在軍營訓練。",
 "標槍騎兵":"這是柏柏人的團隊特色單位，與柏柏結盟的隊友也能在射箭場訓練。",
-"波蘭翼騎兵":"波蘭人與立陶宛人共享這個獨特升級，取代一般的翼騎兵。",
+"波蘭翼騎兵":"波蘭人與立陶宛人共享這個獨特升級，由輕騎兵升級而成，取代匈牙利輕騎兵。",
 "龍舟":"中國人的獨特船隻升級，在碼頭研發。",
 "薩瓦爾":"波斯人的獨特升級，在馬廄取代遊俠。",
-"軍團兵":"羅馬人的獨特升級，在軍營取代雙手劍士與冠軍劍士；羅馬城堡訓練的是百夫長。",
+"軍團兵":"羅馬人的獨特升級，在軍營取代雙手劍兵與重裝劍士；羅馬城堡訓練的是百夫長。",
 "施里瓦姆沙騎兵":"瞿折羅人在馬廄訓練施里瓦姆沙騎兵；瞿折羅人的斥候單位是駱駝斥候。",
 "維京長船":"原名維京大戰船（Longboat），現更名為維京長船（Longship），由維京、丹麥、撒克遜、瓦蘭吉人共享。",
 "傳教士":"西班牙人的第二特色單位，現在可以攜帶聖物（攜帶時移動較慢）。",
 "槍隊長":"印加人在《最後的酋長》重做後失去鷹勇士與民兵線，改以贊皮戰士線與聚落為核心；投石手也改為南美洲區域單位，不再是印加特色單位。",
-"戰車":"孟加拉人的戰車是騎馬弓兵；蜀國的戰車是攻城武器，兩者同名但不同。"
+"戰車":"孟加拉人的戰車是可切換近戰／遠程模式的騎兵；蜀國的戰車是攻城武器，兩者同名但不同。",
+"樓船":"與東亞文明的區域攻城船「樓船」同名不同單位。"
 };
 /* 進遊戲確認改名的特色科技效果說明（2026-12-22 核對） */
 var TECH_NOTES={
@@ -883,25 +969,40 @@ CIVS.forEach(function(c,ci){
   /* 特色單位 → 文明（干擾選項排除同樣能訓練該單位的文明，避免兩個正解） */
   var uuPool=hardPool.filter(function(x){return x[F.uu]!==c[F.uu] && x[F.uu2]!==c[F.uu];});
   if(uuPool.length<3) uuPool=others(c,function(x){return x[F.uu]!==c[F.uu] && x[F.uu2]!==c[F.uu];});
+  var uuLabel=(c[F.uu]==="戰車")?"可切換近戰／遠程模式的「戰車」":"「"+c[F.uu]+"」";
   BANK.push(makeQ("特色單位",
-    ["特色單位「"+c[F.uu]+"」屬於哪個文明？","哪個文明能訓練「"+c[F.uu]+"」？","在城堡看到「"+c[F.uu]+"」，這是哪個文明？"][v],
+    ["特色單位"+uuLabel+"屬於哪個文明？","哪個文明能訓練"+uuLabel+"？","在城堡看到"+uuLabel+"，這是哪個文明？"][v],
     zh, civNames(pick(uuPool,3)),
     "「"+c[F.uu]+"」是"+zh+"（"+en+"）的特色單位，"+zh+"定位為"+c[F.focus]+"文明。"+(UU_NOTES[c[F.uu]]||""),2));
   /* 文明 → 特色單位 */
   BANK.push(makeQ("特色單位",
     [zh+"的特色單位是下列何者？","哪個單位是"+zh+"的招牌特色單位？","想玩"+zh+"，城堡裡能訓練哪個特色單位？"][v],
-    c[F.uu], attrVals(others(c),F.uu,c[F.uu]),
+    c[F.uu], attrVals(others(c),F.uu,c[F.uu],c[F.uu2]?[c[F.uu2]]:null),
     zh+"的特色單位是「"+c[F.uu]+"」，定位為"+c[F.focus]+"文明。"+(UU_NOTES[c[F.uu]]||""),1));
   if(c[F.uu2]){
     var uu2Pool=hardPool.filter(function(x){return x[F.uu]!==c[F.uu2] && x[F.uu2]!==c[F.uu2];});
     if(uu2Pool.length<3) uu2Pool=others(c,function(x){return x[F.uu]!==c[F.uu2] && x[F.uu2]!==c[F.uu2];});
+    var uu2Stem;
+    if(c[F.uu2]==="波蘭翼騎兵"){
+      uu2Stem="「波蘭翼騎兵」是哪個文明的第二特色單位（與"+(zh==="立陶宛人"?"波蘭人":"立陶宛人")+"共享）？";
+    }else if(c[F.uu2]==="戰車"){
+      uu2Stem="攻城武器「戰車」是哪個文明的第二特色單位？";
+    }else if(c[F.uu2]==="樓船"){
+      uu2Stem="「樓船」是哪個文明的第二特色單位？（與東亞區域攻城船同名不同單位）";
+    }else{
+      uu2Stem="「"+c[F.uu2]+"」是哪個文明的第二特色單位？";
+    }
     BANK.push(makeQ("特色單位",
-      "特色單位「"+c[F.uu2]+"」屬於哪個文明？",
+      uu2Stem,
       zh, civNames(pick(uu2Pool,3)),
       "「"+c[F.uu2]+"」是"+zh+"的第二特色單位。"+(UU_NOTES[c[F.uu2]]||""),3));
+    /* 干擾選項排除團隊共享單位（組隊時確實能訓練）與東亞文明
+       自己能訓練的區域攻城船「樓船」，題幹也限定「自己的」 */
+    var uu2Exclude=["帝王戰矛兵","傭兵","標槍騎兵",c[F.uu]];
+    if(c[F.region]==="東亞")uu2Exclude.push("樓船");
     BANK.push(makeQ("特色單位",
-      zh+"除了「"+c[F.uu]+"」，還能訓練哪個特色單位？",
-      c[F.uu2], attrVals(others(c),F.uu2,c[F.uu2]),
+      zh+"除了「"+c[F.uu]+"」，自己的第二特色單位是？",
+      c[F.uu2], attrVals(others(c),F.uu2,c[F.uu2],uu2Exclude),
       zh+"的第二特色單位是「"+c[F.uu2]+"」。"+(UU_NOTES[c[F.uu2]]||""),3));
   }
   /* 特色科技 */
@@ -912,7 +1013,7 @@ CIVS.forEach(function(c,ci){
       "「"+c[F.ct]+"」是"+zh+"的城堡時代特色科技。"+(TECH_NOTES[c[F.ct]]||""),3));
     BANK.push(makeQ("特色科技",
       zh+"的城堡時代特色科技是？",
-      c[F.ct], attrVals(others(c),F.ct,c[F.ct]),
+      c[F.ct], attrVals(others(c),F.ct,c[F.ct],[c[F.it]]),
       zh+"城堡時代特色科技是「"+c[F.ct]+"」，帝王時代則是「"+c[F.it]+"」。"+(TECH_NOTES[c[F.ct]]||""),2));
   }
   if(c[F.it]){
@@ -922,7 +1023,7 @@ CIVS.forEach(function(c,ci){
       "「"+c[F.it]+"」是"+zh+"的帝王時代特色科技。"+(TECH_NOTES[c[F.it]]||""),3));
     BANK.push(makeQ("特色科技",
       zh+"的帝王時代特色科技是？",
-      c[F.it], attrVals(others(c),F.it,c[F.it]),
+      c[F.it], attrVals(others(c),F.it,c[F.it],[c[F.ct]]),
       zh+"帝王時代特色科技是「"+c[F.it]+"」。"+(TECH_NOTES[c[F.it]]||""),2));
   }
   /* 文明加成 */
@@ -946,19 +1047,14 @@ CIVS.forEach(function(c,ci){
       c[F.team], attrVals(others(c),F.team,c[F.team]),
       zh+"的團隊加成是「"+c[F.team]+"」。",3));
   }
-  /* 定位與地區 */
-  BANK.push(makeQ("文明加成",
-    zh+"在遊戲中的文明定位是？",
-    c[F.focus]+"文明", attrVals(others(c),F.focus,c[F.focus]).map(function(x){return x+"文明";}),
-    zh+"定位為"+c[F.focus]+"文明，建築風格屬於"+c[F.region]+"。",1));
-  BANK.push(makeQ("文明加成",
-    zh+"的建築風格屬於哪個地區？",
-    c[F.region], attrVals(others(c),F.region,c[F.region]),
-    zh+"使用"+c[F.region]+"建築風格，定位為"+c[F.focus]+"文明。",1));
+  /* 建築風格／文明定位類型題已依作者要求全數移除，不再出題 */
   /* 戰役與歷史 */
+  var heroPool=hardPool.filter(function(x){
+    return !(x[F.zh]==="中國人"&&(zh==="蜀國"||zh==="魏國"||zh==="吳國"));
+  });
   BANK.push(makeQ("戰役與歷史",
     "「"+c[F.hero]+"」與哪個文明最相關？",
-    zh, civNames(pick(hardPool,3)),
+    zh, civNames(pick(heroPool,3)),
     c[F.hero]+"是"+zh+"的代表人物／戰役主角。",2));
   BANK.push(makeQ("戰役與歷史",
     zh+"是隨哪個擴充內容加入遊戲的？",
@@ -1021,7 +1117,11 @@ NEW_CIVS.forEach(function(nc){
     nc[0]+"是《"+nc[1]+"》的文明之一（"+nc[2]+"）。",3));
   BANK.push(makeQ("戰役與歷史",
     "「"+nc[0]+"」在歷史上屬於哪個地區？",
-    nc[2], (function(){var seen={},out=[];shuffle(NEW_CIVS).forEach(function(x){if(x[2]!==nc[2]&&!seen[x[2]]){seen[x[2]]=1;out.push(x[2]);}});return out.slice(0,3);})(),
+    nc[2], (function(){var out=[];shuffle(NEW_CIVS).forEach(function(x){
+      var r=x[2];
+      if(out.length<3&&!regionsOverlap(r,nc[2])&&
+         !out.some(function(o){return regionsOverlap(o,r);})){out.push(r);}
+    });return out;})(),
     nc[0]+"屬於"+nc[2]+"，隨《"+nc[1]+"》加入。",2));
   for(var bi=bankStart;bi<BANK.length;bi++){BANK[bi].civ=nc[0];BANK[bi].civEn="";}
 });
@@ -1068,13 +1168,15 @@ var NEW_CIV_Q=[
 ["瓦蘭吉人", "特色科技", "帝王時代特色科技「哥德儀式」屬於哪個文明？", "瓦蘭吉人", ["丹麥人", "撒克遜人", "哥德人"], "「哥德儀式」是瓦蘭吉人的帝王時代特色科技，效果是瓦蘭吉衛隊每 30 秒可進行 2 次蓄力遠程投斧攻擊。", 3],
 ["瓦蘭吉人", "特色科技", "瓦蘭吉人的帝王時代特色科技是？", "哥德儀式", ["北人之怒", "盾牆", "布塔爾馬普"], "瓦蘭吉人帝王時代特色科技是「哥德儀式」，讓瓦蘭吉衛隊能定期投斧遠程攻擊。", 2],
 ["印加人","文明加成","印加人在《最後的酋長》重做後，失去了哪些單位？","鷹勇士線與民兵線",["槍隊長","僧侶","矛兵"],"重做後印加改以贊皮戰士線為核心，並以聚落取代磨坊、伐木場與採礦營地。",3],
-["印加人","特色單位","南美洲文明（印加、曼帕契、穆伊斯卡、圖皮）共享的快速步兵線是？","贊皮戰士線",["鷹勇士線","民兵線","劍士線"],"贊皮斥候→贊皮戰士是南美洲共享單位，還能建造哨站。",3],
+["印加人","特色單位","南美洲文明（印加、曼帕契、穆伊斯卡、圖皮）共享的快速步兵線是？","贊皮戰士線",["鷹勇士線","民兵線","劍士線"],"贊皮斥候→贊皮游擊兵→贊皮戰士是南美洲共享單位，還能建造哨站。",3],
 ["印加人","綜合知識","南美洲文明用什麼建築取代磨坊、伐木場與採礦營地？","聚落",["商站","要塞教堂","大莊園"],"聚落是可收取所有資源、並提供人口的資源建築。",2],
 ["印加人","特色單位","「投石手」現在的身分是？","南美洲區域單位",["印加人特色單位","馬雅人特色單位","阿茲特克人特色單位"],"投石手已從印加特色單位改為印加、曼帕契、穆伊斯卡、圖皮共享的區域單位。",3],
 ["法蘭克人","特色科技","法蘭克人的城堡時代特色科技現在是？","法蘭克敕令兵團（降低騎射弩兵黃金成本）",["鬍鬚斧（擲斧兵射程 +1）","騎士精神","據點要塞"],"鬍鬚斧已被移除，擲斧兵射程改為內建並提高；新科技法蘭克敕令兵團降低騎射弩兵黃金成本。",3],
 ["葡萄牙人","特色科技","葡萄牙人的城堡時代特色科技現在是？","環球航行（探索全地圖、船隻訓練更快）",["克拉克帆船（船隻防禦提升）","海上霸主","絲綢之路"],"克拉克帆船已被環球航行取代：探索整個地圖，船隻訓練速度 +33%。",3],
 ["馬雅人","特色科技","馬雅人的帝王時代特色科技「霍爾坎戰士」原名是？","黃金國（El Dorado）",["擲矛器","榮冠戰爭","安地斯彈弓術"],"馬雅帝王特色科技已由 El Dorado 更名為 Holcans（霍爾坎戰士）。",3],
-["維京人","特色單位","維京大戰船現在的名稱與身分是？","維京長船，維京、丹麥、撒克遜、瓦蘭吉人共享",["維京人獨有特色單位","已被移除","改為貿易船"],"Longboat 更名為 Longship（長船），成為北歐文明共享單位。",3],
+["維京人","特色單位","維京大戰船現在的名稱與身分是？","維京長船，維京、丹麥、撒克遜、瓦蘭吉人共享",["維京人獨有特色單位","已被移除","改為貿易船"],"Longboat 更名為 Longship（維京長船），成為北歐文明共享單位。",3],
+["維京人","特色單位","「維京長船」可以在哪座建築訓練？","碼頭",["城堡","軍營","射箭場"],"維京長船在碼頭訓練。原名維京大戰船（Longboat），現更名為維京長船（Longship），是維京、丹麥、撒克遜、瓦蘭吉人共享的區域單位，不再是維京人獨有的第二特色單位。",2],
+["維京人","特色單位","維京人的帝王時代特色科技「維京神射手」除了弓兵系單位，還強化哪個單位？","維京長船",["龍舟","龜甲船","卡拉維爾帆船"],"「維京神射手」讓弓兵系單位與維京長船攻擊力 +1。維京長船是維京、丹麥、撒克遜、瓦蘭吉人共享的區域單位，不再是維京人獨有的第二特色單位。",3],
 ["拜占庭人","特色單位","哪些文明可以訓練瓦蘭吉衛隊？","拜占庭、丹麥、撒克遜、瓦蘭吉、維京人",["只有瓦蘭吉人","只有拜占庭人","所有歐洲文明"],"瓦蘭吉衛隊是軍營訓練的衝擊步兵，戰鬥時產生黃金。",3],
 ["綜合","綜合知識","海軍大改後，漁船新增了什麼能力？","可駐守碼頭，並能從鯨魚採集黃金",["可招降敵船","可建造城牆","可運輸村民"],"漁船可駐守碼頭避難，也能採集鯨魚獲得黃金。",3],
 ["綜合","綜合知識","海軍大改新增的「攻城船」主要給哪些文明？","沒有火砲戰船等遠程攻城船的文明（如阿茲特克、馬雅、印加）",["所有文明","只有維京人","只有葡萄牙人"],"攻城船補足缺乏火砲戰船、德羅蒙戰艦等單位的文明的攻城海軍。",3],
@@ -1095,7 +1197,7 @@ var NEW_CIV_Q=[
 ["西班牙人","特色單位","西班牙傳教士現在新增了什麼能力？","可以攜帶聖物",["可以招降建築","可以治療建築","可以建造修道院"],"傳教士現在能攜帶聖物，攜帶時移動速度較慢。",3],
 ["哥德人","文明加成","哥德人已被移除的文明加成是？","獵人對野豬額外傷害 +5",["步兵造價降低","人口上限 +10","軍營運作更快"],"哥德獵人對野豬的額外傷害加成已被移除。",3],
 ["瞿折羅人","文明加成","瞿折羅人已被移除的文明加成是？","碼頭駐軍上限 +5",["牲畜駐守磨坊產食物","軍事單位食物成本降低","駱駝對騎兵傷害更高"],"碼頭駐軍改為全文明通用後，瞿折羅人的碼頭駐軍加成被移除。",3],
-["契丹人","文明加成","契丹人已被移除的文明加成是？","牧羊人與獵人採集食物 +10%",["以牧場取代農田","遼刀兵持續傷害","機動投石車"],"契丹人的牧羊／狩獵食物加成已被移除，牧場機制仍在。",3]
+["契丹人","文明加成","契丹人已被移除的文明加成是？","牧羊人與放牧者採集食物 +10%",["以牧場取代農田","遼刀兵持續傷害","機動投石車"],"契丹人的牧羊人與放牧者食物加成已被移除，牧場機制仍在。",3]
 ];
 NEW_CIV_Q.forEach(function(g){
   var q=makeQ(g[1],g[2],g[3],g[4],g[5],g[6]);
@@ -1186,10 +1288,11 @@ NEW_WONDERS.forEach(function(w){
 });
 
 /* ============================================================
-   聽語音猜編號：中文嘲諷語音 1-60 號與 105 號，
-   1-42 號為舊版台配（陶晶瑩／周寧），43-60 與 105 號為
-   《決定版》中文配音；39-41 號是盟友／敵人／中立提示音（無語音）。
-   音檔存於 assets/taunts/<編號>.mp3，選項為鄰近編號。
+   聽語音猜編號：只出 1-40 號與 105 號，
+   1-38 號為舊版台配（陶晶瑩／周寧），105 號為《決定版》中文配音；
+   39-40 號是盟友／敵人提示音（無語音）。
+   音檔存於 assets/taunts/<編號>.mp3。選項數字刻意拉開差距：
+   干擾選項與正解、彼此之間都至少相差約 7-9，不會都是鄰近編號。
    [編號, 中文台詞]
    ============================================================ */
 var TAUNTS=[
@@ -1233,43 +1336,43 @@ var TAUNTS=[
 [38,"請你把多的資源給我"],
 [39,"（盟友提示音，無語音）"],
 [40,"（敵人提示音，無語音）"],
-[41,"（中立提示音，無語音）"],
-[42,"你在哪一個時代呀？"],
-[43,"你有什麼策略？"],
-[44,"你有多少資源？"],
-[45,"現在，快撤退！"],
-[46,"以閃光標示你軍隊的位置"],
-[47,"向閃光區域進攻"],
-[48,"我受到了襲擊，快幫幫我！"],
-[49,"在閃光區域建造一個前線基地"],
-[50,"在閃光區域建造一個防禦工事"],
-[51,"讓你的軍隊與我的軍隊靠近些，和我一起戰鬥吧"],
-[52,"在閃光區域建造一個市集"],
-[53,"在閃光區域重新建造你的基地"],
-[54,"在兩片閃光區域之間建造一個城牆"],
-[55,"在你的城鎮四周建造一個城牆"],
-[56,"訓練對抗敵軍的單位"],
-[57,"停止訓練作戰單位"],
-[58,"準備好將你所有的資源發送給我，這樣我就能摧毀敵人！"],
-[59,"停止向我發送額外的資源"],
-[60,"準備好訓練一支龐大的軍隊吧，我會將自己所有多餘的資源發送給你"],
 [105,"你可以再次投降"]
 ];
+function tauntDistractors(n){
+  /* 固定種子亂數：每題干擾選項穩定，且與 questions.json 同步 */
+  var seed=(n*2654435761)>>>0;
+  function rnd(){
+    seed=(seed+0x6D2B79F5)>>>0;
+    var t=seed;
+    t=Math.imul(t^(t>>>15),t|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  }
+  var pool=[],i,j,tmp;
+  if(n===105){pool=[3,8,14,19,24,29,34,39,55,65,75,85,95];}
+  else{for(i=1;i<=40;i++)if(i!==n)pool.push(i);}
+  for(i=pool.length-1;i>0;i--){
+    j=Math.floor(rnd()*(i+1));tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+  }
+  var picked=[];
+  [9,7,5,3,0].forEach(function(gap){
+    pool.forEach(function(c){
+      if(picked.length>=3||picked.indexOf(c)>=0)return;
+      if(Math.abs(c-n)<gap)return;
+      for(var k=0;k<picked.length;k++)if(Math.abs(c-picked[k])<gap)return;
+      picked.push(c);
+    });
+  });
+  return picked.map(function(m){return m+" 號";});
+}
 TAUNTS.forEach(function(t){
   var n=t[0];
-  var offsets=[[1,-1,2],[-1,1,-2],[2,1,-1],[-2,2,3],[3,-1,1]][n%5];
-  var distractors=offsets.map(function(o,idx){
-    var m=n+o;
-    if(m<1)m=n+3+idx;
-    if(n===105)m=[104,106,103][offsets.indexOf(o)];
-    return m+" 號";
-  });
-  var diff=(n>=43&&n<=60)?3:([1,2,11,14,30,105].indexOf(n)>=0?1:2);
+  var diff=([1,2,11,14,30,105].indexOf(n)>=0?1:2);
   var q=makeQ("聽語音猜編號","聽這段嘲諷語音，這是幾號？",
-    n+" 號",distractors,
-    "這是 "+n+" 號嘲諷語音：「"+t[1]+"」（"+((n>=39&&n<=41)?"提示音效":(n<=42?"舊版台配":"決定版中文配音"))+"）",
+    n+" 號",tauntDistractors(n),
+    "這是 "+n+" 號嘲諷語音：「"+t[1]+"」（"+((n>=39&&n<=40)?"提示音效":(n===105?"決定版中文配音":"舊版台配"))+"）",
     diff,{type:"taunt",src:"assets/taunts/"+n+".mp3",num:n},
-    "中文嘲諷語音（1–42 號舊版台配、43 號起決定版中文配音），可重複播放；語音題多給 6 秒。");
+    "中文嘲諷語音（1–38 號舊版台配、39–40 號提示音、105 號決定版中文配音），可重複播放；語音題多給 6 秒。");
   q.civ=""; q.civEn="";
   BANK.push(q);
 });
@@ -1432,10 +1535,65 @@ var searchResults=[]; /* 目前搜尋命中的題目 */
 var searchQuery="";
 var lastResult=null;
 
+/* 出題不重複：
+   1) 同一場內題目不重複（以分類＋題目＋正解＋素材為鍵去重，
+      圖標／音樂／奇觀／語音題同題幹不同素材視為不同題）；
+   2) 同一文明的題目（正反問法、圖標、音樂、奇觀等）不要太靠近，
+      至少隔 6 題；相同正解至少隔 3 題，避免感覺一直重複；
+   3) 同一次開啟頁面重玩時，優先出還沒出過的題，全部出完才重複。 */
+var seenQuestionKeys={};
+function questionKey(q){
+  var v=q.visual||{};
+  var vid=v.type?[v.type,v.src||"",v.num||"",v.name||"",
+    (v.civ&&typeof v.civ==="object")?v.civ[F.en]:(v.civ||"")].join(":"):"";
+  return [q.cat,q.q,q.options[q.answer],vid].join("|");
+}
+function preferUnseen(list){
+  var sh=shuffle(list),fresh=[],seen=[];
+  sh.forEach(function(q){
+    (seenQuestionKeys[questionKey(q)]?seen:fresh).push(q);
+  });
+  return fresh.concat(seen);
+}
+function arrangeDeck(deck){
+  var seen={},pool=[];
+  deck.forEach(function(q){
+    var k=questionKey(q);
+    if(!seen[k]){seen[k]=1;pool.push(q);}
+  });
+  var out=[];
+  while(pool.length){
+    var found=-1;
+    for(var i=0;i<pool.length;i++){
+      var q=pool[i],ok=true;
+      for(var j=Math.max(0,out.length-6);j<out.length;j++){
+        if(q.civ&&q.civ!=="綜合"&&out[j].civ===q.civ){ok=false;break;}
+        if(j>=out.length-3&&
+           out[j].options[out[j].answer]===q.options[q.answer]){ok=false;break;}
+      }
+      if(ok){found=i;break;}
+    }
+    if(found<0){
+      /* 剩下的都與近題同文明（如指定文明練習或牌尾）：
+         挑距上次同文明最久的那題，把重複感降到最低 */
+      var bestScore=-1;found=0;
+      pool.forEach(function(q,i){
+        var last=-1;
+        for(var j=out.length-1;j>=0;j--){
+          if(q.civ&&out[j].civ===q.civ){last=j;break;}
+        }
+        var score=out.length-last;
+        if(score>bestScore){bestScore=score;found=i;}
+      });
+    }
+    out.push(pool.splice(found,1)[0]);
+  }
+  return out;
+}
 function stratified(plan){
   var out=[],used={};
   plan.forEach(function(p){
-    var pool=shuffle(BANK.filter(function(q){return q.cat===p[0] && !used[BANK.indexOf(q)];}));
+    var pool=preferUnseen(BANK.filter(function(q){return q.cat===p[0] && !used[BANK.indexOf(q)];}));
     pool.slice(0,p[1]).forEach(function(q){used[BANK.indexOf(q)]=1;out.push(q);});
   });
   return shuffle(out);
@@ -1446,13 +1604,13 @@ function buildDeck(mode){
       ["聽語音猜編號",1],["聽村民語音猜文明",1],["特色單位",1],["特色科技",1],["文明加成",1],["戰役與歷史",1],["綜合知識",1]]);
   }
   if(mode==="practice"){
-    return pick(BANK.filter(function(q){return q.cat===selectedCat;}),10);
+    return preferUnseen(BANK.filter(function(q){return q.cat===selectedCat;})).slice(0,10);
   }
   if(mode==="civ"){
     /* 指定文明：該文明的全部題目都練到，不漏題 */
-    return shuffle(BANK.filter(function(q){return q.civ===selectedCiv;}));
+    return preferUnseen(BANK.filter(function(q){return q.civ===selectedCiv;}));
   }
-  return shuffle(BANK); /* survival */
+  return preferUnseen(BANK); /* survival：整副題庫抽完前不重複 */
 }
 function civQuestions(zh){return BANK.filter(function(q){return q.civ===zh;});}
 
@@ -1463,7 +1621,7 @@ function show(id){
 
 function startGame(mode,opts){
   var cfg=MODES[mode];
-  var deck=(opts&&opts.deck)?opts.deck.slice():buildDeck(mode);
+  var deck=arrangeDeck((opts&&opts.deck)?opts.deck.slice():buildDeck(mode));
   if(!deck.length)return;
   var label=(opts&&opts.label)?opts.label
     :cfg.name+(mode==="practice"?"・"+selectedCat:"")+(mode==="civ"?"・"+selectedCiv:"");
@@ -1492,6 +1650,7 @@ function currentLimit(){
 function nextQuestion(){
   if(game.idx>=game.deck.length){finishGame();return;}
   var q=game.deck[game.idx];
+  seenQuestionKeys[questionKey(q)]=1;
   game.locked=false;
   game.eliminated={};
   $("lifeline-hint").hidden=true;
@@ -1591,12 +1750,13 @@ function updateStreakPill(){
 }
 function updateTitlePill(){
   var t=titleForScore(game?game.score:0);
-  $("pill-title").textContent="稱號 第"+t.tier+"階・"+t.name;
+  $("pill-title").textContent="稱號 第"+t.tier+"階・"+t.name+" ▸";
 }
 
-function startTimer(){
+function startTimer(remainSec){
   stopTimer();
-  game.deadline=Date.now()+game.limit*1000;
+  var remain=(typeof remainSec==="number"&&remainSec>0)?remainSec:game.limit;
+  game.deadline=Date.now()+remain*1000;
   var bar=$("timer-bar");
   var tick=function(){
     var remain=Math.max(0,(game.deadline-Date.now())/1000);
@@ -1727,10 +1887,10 @@ function generateHint(q){
 
   if(q.cat==="聽語音猜編號"||(q.visual&&q.visual.type==="taunt")){
     var n=(q.visual&&q.visual.num)?q.visual.num:parseInt(ans,10);
-    if(n===105)hint="提示：這是決定版中文配音的特殊三位數編號，不在 1–60 的常規範圍內。";
+    if(n===105)hint="提示：這是決定版中文配音的特殊三位數編號，不在 1–40 的常規範圍內。";
     else if(n>=1){
       var lo=Math.floor((n-1)/10)*10+1;
-      hint="提示：這句是"+(n<=42?"舊版台配":"決定版中文配音")+"，編號落在 "+lo+"–"+(lo+9)+" 之間。";
+      hint="提示：這句是"+((n>=39&&n<=40)?"提示音效（沒有語音）":"舊版台配")+"，編號落在 "+lo+"–"+Math.min(40,lo+9)+" 之間。";
     }
   }else if(q.visual&&(q.visual.type==="shield"||q.visual.type==="audio"||
              q.visual.type==="wonder"||q.visual.type==="villager")){
@@ -1742,10 +1902,6 @@ function generateHint(q){
   }else if(ans===civName||(row&&ans===row[F.zh])||(nc&&ans===nc[0])){
     hint=regionEra("這個文明");
     if(hint&&focus&&dlc)hint=hint.replace(/。$/,"")+"，定位偏向"+focus+"。";
-  }else if(row&&ans===row[F.region]){
-    hint="提示："+civName+"定位是"+focus+"文明，隨《"+dlc+"》加入遊戲；想想它的建築風格來自哪裡。";
-  }else if(row&&(ans===row[F.focus]+"文明"||ans===row[F.focus])){
-    hint=regionEra(civName);
   }else if(row&&(ans==="《"+row[F.dlc]+"》"||ans===row[F.dlc]||ans===row[F.en])){
     hint="提示："+civName+"屬於「"+region+"」，定位是"+focus+"文明。";
   }else if(nc&&(ans===nc[1]||ans==="《"+nc[1]+"》")){
@@ -2544,7 +2700,7 @@ function finishGame(){
   var cardBtn=$("save-card-btn");
   cardBtn.disabled=false;cardBtn.textContent="儲存成績圖片";
   $("result-score").textContent=lastResult.score.toLocaleString();
-  $("result-title").textContent="第 "+titleInfo.tier+" 階稱號："+titleInfo.name;
+  $("result-title").textContent="第 "+titleInfo.tier+" 階稱號："+titleInfo.name+" ▸";
   $("result-next").textContent=titleInfo.nextName
     ? "本場分數 "+game.score.toLocaleString()+"，距離下一階「"+titleInfo.nextName+"」還差 "+(titleInfo.nextNeed-game.score).toLocaleString()+" 分。"
     : "本場分數 "+game.score.toLocaleString()+"，已達最高階稱號！";
@@ -2929,18 +3085,63 @@ function renderBoardInto(wrap){
   table.appendChild(tbody);
   wrap.appendChild(table);
 }
-function renderTiers(){
+function renderTiers(currentTier){
   var ul=$("tiers-list");if(!ul)return;
   ul.innerHTML="";
   TITLES.forEach(function(t,i){
     var li=document.createElement("li");
+    if(currentTier&&i+1===currentTier)li.className="current";
+    else if(currentTier&&i+1<currentTier)li.className="reached";
     var b=document.createElement("b");
-    b.textContent="第"+(i+1)+"階・"+t[1];
+    b.textContent=(currentTier&&i+1<currentTier?"✓ ":"")+"第"+(i+1)+"階・"+t[1];
     li.appendChild(b);
-    var gap=(i>0)?"（距上一階 +"+(t[0]-TITLES[i-1][0]).toLocaleString()+" 分）":"";
-    li.appendChild(document.createTextNode(" — 分數達 "+t[0].toLocaleString()+gap));
+    var need=document.createElement("span");
+    need.className="tier-need";
+    var gap=(i>0)?"（+"+(t[0]-TITLES[i-1][0]).toLocaleString()+"）":"";
+    need.textContent="達 "+t[0].toLocaleString()+" 分"+gap;
+    li.appendChild(need);
     ul.appendChild(li);
   });
+}
+/* 稱號小視窗：點首頁按鈕、答題上方稱號或結算稱號跳出；
+   答題中開啟會暫停計時，關閉後從剩餘時間繼續，不會偷扣時間。 */
+var titleModalOpener=null,titleModalPausedRemain=null;
+function openTitleModal(opener){
+  titleModalOpener=opener||document.activeElement;
+  var score=null,context="";
+  if(!$("game").hidden&&game){score=game.score;context="本場目前";}
+  else if(!$("result").hidden&&lastResult){score=lastResult.score;context="本場";}
+  var info=titleForScore(score||0);
+  $("title-modal-art").innerHTML=rankSVG(info.tier);
+  $("title-modal-current").textContent=(score===null)
+    ? "從「被狼追的村民」一路晉升到「傳說中的帝王」"
+    : context+"稱號：第 "+info.tier+" 階「"+info.name+"」（"+score.toLocaleString()+" 分）";
+  $("title-modal-next").textContent=(score===null)
+    ? "稱號依本場分數分 20 階晉升，每階距離遞增，最高階門檻 50,000 分。"
+    : (info.nextName
+      ? "再 "+(info.nextNeed-score).toLocaleString()+" 分晉升第 "+(info.tier+1)+" 階「"+info.nextName+"」；每階距離遞增，越後面需要越多分。"
+      : "已達最高階稱號！");
+  renderTiers(score===null?0:info.tier);
+  $("title-modal").hidden=false;
+  if(game&&!$("game").hidden&&!game.locked&&game.timer){
+    titleModalPausedRemain=Math.max(0,(game.deadline-Date.now())/1000);
+    stopTimer();
+  }
+  var card=$("title-modal").querySelector(".title-modal-card");
+  var cur=$("tiers-list").querySelector("li.current");
+  if(card&&cur)card.scrollTop=Math.max(0,cur.offsetTop-card.clientHeight/2);
+  else if(card)card.scrollTop=0;
+  $("title-modal-close").focus();
+}
+function closeTitleModal(){
+  if($("title-modal").hidden)return;
+  $("title-modal").hidden=true;
+  if(titleModalPausedRemain!==null&&game&&!game.locked){
+    startTimer(titleModalPausedRemain);
+  }
+  titleModalPausedRemain=null;
+  if(titleModalOpener&&titleModalOpener.focus)titleModalOpener.focus();
+  titleModalOpener=null;
 }
 var PENDING_DELAYS=[30000,60000,120000,240000,240000];
 function schedulePendingRetry(){
@@ -3100,9 +3301,9 @@ function parseExtMedia(raw,answer){
   }
   if(type==="語音"||type==="嘲諷語音"||lt==="taunt"){
     var tnum=parseInt(arg,10);
-    if(!((tnum>=1&&tnum<=60)||tnum===105))return null;
+    if(!((tnum>=1&&tnum<=40)||tnum===105))return null;
     return {visual:{type:"taunt",src:"assets/taunts/"+tnum+".mp3",num:tnum},
-      hint:"中文嘲諷語音（1–42 號舊版台配、43 號起決定版中文配音），可重複播放；語音題多給 6 秒。"};
+      hint:"中文嘲諷語音（1–38 號舊版台配、39–40 號提示音、105 號決定版中文配音），可重複播放；語音題多給 6 秒。"};
   }
   if(type==="村民語音"||type==="村民"||lt==="villager"){
     var vc=findCivByName(arg);
@@ -3123,6 +3324,8 @@ function parseExtMedia(raw,answer){
 function convertExtQuestion(raw){
   if(!raw||typeof raw!=="object")return null;
   var q=extText(extField(raw,["題目","question","q"]));
+  /* 已移除的題型：建築風格／文明定位類型題，就算舊題庫還留著也不出 */
+  if(/建築風格屬於哪個建築組別|在遊戲中的文明定位是/.test(q))return null;
   var answer=extText(extField(raw,["正解","答案","answer","correct"]));
   var optsRaw=extField(raw,["選項","options","choices"]);
   if(!q||!answer||!Array.isArray(optsRaw))return null;
@@ -3499,6 +3702,13 @@ document.addEventListener("pointerdown",function(e){
     document.querySelectorAll(".life-btn.tip-show").forEach(function(b){b.classList.remove("tip-show");});
   }
 });
+$("tiers-open").addEventListener("click",function(){openTitleModal(this);});
+$("pill-title").addEventListener("click",function(){openTitleModal(this);});
+$("result-title").addEventListener("click",function(){openTitleModal(this);});
+$("title-modal-close").addEventListener("click",closeTitleModal);
+$("title-modal").addEventListener("click",function(e){
+  if(e.target===this)closeTitleModal();
+});
 $("life-fifty").addEventListener("click",useFifty);
 $("life-hint").addEventListener("click",useHint);
 $("life-skip").addEventListener("click",useSkip);
@@ -3562,6 +3772,10 @@ $("copy-btn").addEventListener("click",function(){
   }
 });
 document.addEventListener("keydown",function(e){
+  if(!$("title-modal").hidden){
+    if(e.key==="Escape")closeTitleModal();
+    return; /* 視窗開啟時不接受答題快捷鍵 */
+  }
   if($("game").hidden)return;
   var ae=document.activeElement;
   if(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"))return;
